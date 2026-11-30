@@ -57,12 +57,13 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `uzun-video/kucuk-aliskanliklar/` | Uzun video örneği (kurgu); DEVIR; `ses-paketi/` sahne efektli + vuruşa oturan sürüm |
 | `yeni-stiller-2/` | 24 aday (`aday-sayfasi.png`, `karakter/`), `ARASTIRMA.md`, `GELISTIRME-PLANI.md`; çıktılar `cizgisel/`, `paket-b/`, `paket-c/`, `maskot/`, `siluet/` |
 | `yeni-tarzlar/`, `ucuncu-tarz/`, `dorduncu-tarz/`, `besinci-tarz/`, `karakalem/` | İlk stil örnekleri ve havuz videoları (marka reklamı havuzu) |
-| `ortak-sahne-dili/` | Ortak sahne dili örnekleri: 13 stilin kontakt sayfası, hamur + piksel örnek videoları (`cikti/`), stil geçişi örneği `stil-gecisi/`; DEVIR |
+| `ortak-sahne-dili/`, `altstadt/wetzlar/` | Ortak sahne dili örnekleri: 13 stilin kontakt sayfası, hamur + piksel örnek videoları (`cikti/`), stil geçişi örneği `stil-gecisi/`; DEVIR |
 | `elevenlabs-ses/` | Ses örnekleri ve seçili sesler (README) |
 | `arastirma/` | AI video araçları, orkestrasyon notları |
 | `.onbellek/ses/` | Seslendirme önbelleği + `kullanim.jsonl` (karakter sayımı); elle dokunma |
 | `uploads/hearth/` | Kullanıcı yüklemeleri (ID adlı); açıklamaları `.notes/inputs.md` |
+| `altstadt/wetzlar/` | Deutsche Altstädte Teil 1 (Zarif-Typo, Vorlage `platform/sablonlar/altstadt/`), Teslim in `teslim/` |
 | `alternatif/`, `analiz-haber/`, `bumper/`, `render/`, `urun-vitrini/`, `atolye/` | Eski demo çıktıları |
 
 ## DEVIR.md listesi
-`gelistirme/`, `the-leaf/4-ebru-3d/`, `le-mariage/`, `markalasma-nedir/` (+ `30sn-v2`, `tek-cizgi-30sn`, `tek-cizgi-20sn`, `-de`, `-logo`, `-de-logo`), `atilla-ebook/`, `al-andalus/`, `uzun-video/kucuk-aliskanliklar/`, `yeni-stiller-2/cizgisel/`, `yeni-stiller-2/paket-c/`, `ortak-sahne-dili/`
+`gelistirme/`, `the-leaf/4-ebru-3d/`, `le-mariage/`, `markalasma-nedir/` (+ `30sn-v2`, `tek-cizgi-30sn`, `tek-cizgi-20sn`, `-de`, `-logo`, `-de-logo`), `atilla-ebook/`, `al-andalus/`, `uzun-video/kucuk-aliskanliklar/`, `yeni-stiller-2/cizgisel/`, `yeni-stiller-2/paket-c/`, `ortak-sahne-dili/`, `altstadt/wetzlar/`

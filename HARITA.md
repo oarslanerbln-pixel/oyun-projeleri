@@ -64,6 +64,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `uploads/hearth/` | Kullanıcı yüklemeleri (ID adlı); açıklamaları `.notes/inputs.md` |
 | `altstadt/wetzlar/` | Deutsche Altstädte Teil 1 (Zarif-Typo, Vorlage `platform/sablonlar/altstadt/`), Teslim in `teslim/` |
 | `altstadt/quedlinburg/` | Deutsche Altstädte Teil 2 Quedlinburg (Szenen zahl/macht/siegel), Teslim in `teslim/`, DEVIR |
+| `altstadt/monschau/` | Deutsche Altstädte Teil 3 Monschau (Szenen handel/stoff/uhr), Teslim in `teslim/`, DEVIR |
 | `alternatif/`, `analiz-haber/`, `bumper/`, `render/`, `urun-vitrini/`, `atolye/` | Eski demo çıktıları |
 
 ## DEVIR.md listesi

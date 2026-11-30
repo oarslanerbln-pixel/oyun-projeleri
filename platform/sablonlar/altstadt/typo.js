@@ -137,6 +137,65 @@ if(T==='zarif'){
   if(o.alt){ls(8);zeileMaske(o.alt.toUpperCase(),MAN(600,28),cx+4,cy-100,36,(z-.9)/.6,OCKER);ls(0)}
   if(o.unter)zeileMaske(o.unter,COR(84),cx,cy+R+150,84,(z-1.1)/.7);
   x.restore()};
+
+ // ---------- Handel: Europa-Umriss, Exportbögen von der Stadt zu Zielen (o.ziele [t, lon, lat, NAME]) ----------
+ EXTRA.handel=function(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0;const E=V.europa||[];
+  const [l0,l1,b0,b1]=o.box||[-10,45,35,62],kx=Math.cos(48*Math.PI/180),bw=W-2*MX,k=bw/((l1-l0)*kx),bh=(b1-b0)*k,top=o.y||SAFE_T+300;
+  const P=(lo,la)=>[MX+(lo-l0)*kx*k,top+(b1-la)*k];
+  x.save();x.globalAlpha=a;hofText(W/2,top+bh/2-40,860,bh/2+360,.9);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,top-150,40,z/.6,OCKER);ls(0)}
+  if(o.titel)zeileMaske(o.titel,COR(96),W/2,top-50,92,(z-.2)/.8);
+  if(!window.EUC){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+   for(const r of E){g.beginPath();r.forEach(([lo,la],i)=>{const [X,Y]=P(lo,la);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fillStyle='rgba(255,255,255,.11)';g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.stroke()}
+   const m=document.createElement('canvas');m.width=W;m.height=H;const mg=m.getContext('2d');const img=mg.createImageData(W,H);const ccx=W/2,ccy=top+bh/2,rx=bw/2+10,ry=bh/2+10;
+   for(let yy=0;yy<H;yy++)for(let i=0;i<W;i++){const d=Math.max(Math.abs(i-ccx)/rx,Math.abs(yy-ccy)/ry);const v=cl((1-d)/.16);img.data[(yy*W+i)*4+3]=Math.round(255*v*v*(3-2*v))}
+   mg.putImageData(img,0,0);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);window.EUC=cv}
+  x.save();x.globalAlpha=a*eo(z/1.2);x.drawImage(window.EUC,0,0);x.restore();
+  const [mx,my]=P(...o.start);
+  (o.ziele||[]).forEach(([tz,lo,la,nm])=>{const p=cl((t-tz)/1.3);if(p<=0)return;const [zx,zy]=P(lo,la);const dx=zx-mx,dy=zy-my,L=Math.hypot(dx,dy);
+   const cx=(mx+zx)/2,cy=Math.min(my,zy)-L*.2;const B=u=>[(1-u)*(1-u)*mx+2*u*(1-u)*cx+u*u*zx,(1-u)*(1-u)*my+2*u*(1-u)*cy+u*u*zy];
+   const q=eio(p),n=60;x.save();x.strokeStyle=OCKER;x.lineWidth=3.2;x.lineCap='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;x.beginPath();
+   for(let i=0;i<=n*q;i++){const [X,Y]=B(i/n);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+   const [hx,hy]=B(q);x.fillStyle=WEISS;x.beginPath();x.arc(hx,hy,p<1?7:0,0,7);x.fill();
+   if(p>=.98){const r2=cl((t-tz-1.3)/.5);x.fillStyle=OCKER;x.beginPath();x.arc(zx,zy,9*eo(r2),0,7);x.fill();x.strokeStyle='rgba(230,181,74,'+(.6*(1-r2))+')';x.lineWidth=2;x.beginPath();x.arc(zx,zy,9+30*r2,0,7);x.stroke();
+    x.globalAlpha*=r2;x.font=MAN(700,34);ls(5);x.fillStyle=WEISS;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=12;x.textAlign=zx>W-MX-160?'right':zx<MX+160?'left':'center';x.fillText(nm,zx+(x.textAlign==='right'?-14:x.textAlign==='left'?14:0),zy+(o.unten&&o.unten.includes(nm)?60:-28));ls(0)}
+   x.restore()});
+  const pu=(z*1.2)%1;x.fillStyle=OCKER;x.beginPath();x.arc(mx,my,11,0,7);x.fill();x.strokeStyle='rgba(230,181,74,'+(.7*(1-pu))+')';x.lineWidth=2.5;x.beginPath();x.arc(mx,my,11+26*pu,0,7);x.stroke();
+  x.font=MAN(800,34);ls(6);x.fillStyle=OCKER;x.textAlign='center';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=12;x.globalAlpha=a*cl((z-.4)/.5);x.fillText((V.stadt||'').toUpperCase(),mx,my-34);ls(0);
+  x.restore()};
+
+ // ---------- Stoff: Wasserwellen (Rur), dann webt sich ein Tuch aus farbigen Fäden ----------
+ EXTRA.stoff=function(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0,zw=t-(o.weben||o.t0+1.6);const y0=o.y||SAFE_T+260;
+  x.save();x.globalAlpha=a;hofText(W/2,y0+420,720,700,.66);
+  ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,y0,40,z/.6,OCKER);ls(0);
+  const ww=860,wx=W/2-ww/2;for(let j=0;j<3;j++){const p=eio((z-.1-j*.15)/1.1);x.save();x.strokeStyle=j===1?'rgba(230,181,74,.9)':'rgba(255,255,255,.55)';x.lineWidth=j===1?3:2;x.lineCap='round';x.beginPath();
+   for(let i=0;i<=ww*p;i+=6){const Y=y0+70+j*30+Math.sin(i/58+z*2.4+j*1.3)*9;i?x.lineTo(wx+i,Y):x.moveTo(wx+i,Y)}x.stroke();x.restore()}
+  const S=480,cx=W/2-S/2,cy=y0+230,n=22,g=S/n,F=o.farben||['#22375A','#7A2A33','#B8913E','#2F4F3C'];
+  if(zw>0){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=14;
+   const kett=i=>eo(cl((zw-i*.03)/.5)),schuss=j=>eio(cl((zw-.35-j*.065)/.45));
+   for(let j=0;j<n;j++){const q=schuss(j);if(q<=0)continue;const Y=cy+j*g+g*.12,col=F[Math.floor(j/2)%F.length];x.fillStyle=col;x.fillRect(cx,Y,S*q,g*.76)}
+   x.shadowBlur=0;for(let i=0;i<n;i++){const q=kett(i);if(q<=0)continue;const X=cx+i*g+g*.2;x.fillStyle='rgba(233,225,208,.92)';
+    for(let j=0;j<n;j++){const Y0=cy+j*g;if(Y0>cy+S*q)break;const ueber=(i+j)%2===0||schuss(j)<=(X-cx)/S;if(ueber)x.fillRect(X,Y0,g*.6,Math.min(g,cy+S*q-Y0))}}
+   x.restore();
+   zeileMaske(o.titel,COR(100),W/2,cy+S+130,96,(zw-.6)/.8);
+   if(o.unter){ls(8);zeileMaske(o.unter.toUpperCase(),MAN(600,34),W/2+4,cy+S+210,44,(zw-.9)/.7);ls(0)}}
+  x.restore()};
+
+ // ---------- Uhr: Zeiger drehen rückwärts, Jahreszahl zählt zurück, dann steht die Zeit still ----------
+ EXTRA.uhr=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+430,R=210,d=o.dauer||2.2;
+  x.save();x.globalAlpha=a;hofText(cx,cy+170,640,560,.68);
+  x.strokeStyle=OCKER;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*eio(z/.9));x.stroke();
+  for(let i=0;i<12;i++){const q=cl((z-.2-i*.04)/.3);if(q<=0)continue;const an=i/12*Math.PI*2,r1=R-18,r2=R-(i%3?36:52);x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=i%3?2:4;
+   x.beginPath();x.moveTo(cx+Math.sin(an)*r1,cy-Math.cos(an)*r1);x.lineTo(cx+Math.sin(an)*(r1-(r1-r2)*q),cy-Math.cos(an)*(r1-(r1-r2)*q));x.stroke()}
+  const p=eo(cl((z-.3)/d)),rot=-p*Math.PI*2*6;const still=cl((z-.3-d)/.4);
+  x.lineCap='round';x.strokeStyle=WEISS;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
+  const zeiger=(w,l,an)=>{x.lineWidth=w;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(an)*l,cy-Math.cos(an)*l);x.stroke()};
+  zeiger(7,R*.52,rot/12+Math.PI*.33);zeiger(4,R*.78,rot);x.fillStyle=OCKER;x.beginPath();x.arc(cx,cy,10,0,7);x.fill();x.shadowBlur=0;
+  if(still>0){x.strokeStyle='rgba(230,181,74,'+(.7*(1-still))+')';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R+30*still,0,7);x.stroke()}
+  const jahr=Math.round(o.von+(o.bis-o.von)*p);zeileMaske(String(jahr),COR(170),cx,cy+R+190,160,(z-.2)/.7);
+  haar(cx,cy+R+230,260,(z-.5)/.8,OCKER,3);
+  if(o.alt)zeileMaske(o.alt,COR(88),cx,cy+R+340,88,(z-.3-d)/.7);
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);

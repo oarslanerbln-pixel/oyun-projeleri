@@ -65,7 +65,7 @@ function jahr(o,t){const a=fenster(t,o.t0,o.t1,.3,.35);if(a<=0)return;const p=(t
  x.restore();ls(0);ns()}
 
 // ---------- Karte: Deutschland → Wetzlar, mit Serientitel ----------
-const EXTRA={};   // zusätzliche Szenentypen (typo.js: zahl, macht, siegel)
+const EXTRA={};   // zusätzliche Szenentypen (typo.js: zahl, macht, siegel, handel, stoff, uhr)
 let KARTE=null;
 function karteVorb(){const k=V.karte;if(!k)return;let a=1e9,b=-1e9,c2=1e9,d=-1e9;for(const r of k.umriss)for(const [lo,la] of r){a=Math.min(a,lo);b=Math.max(b,lo);c2=Math.min(c2,la);d=Math.max(d,la)}
  const kos=Math.cos((c2+d)/2*Math.PI/180);KARTE={k,minLo:a,maxLa:d,kos,bw:(b-a)*kos,bh:d-c2}}

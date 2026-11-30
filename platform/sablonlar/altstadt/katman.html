@@ -1,0 +1,175 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fontlar/fontlar.css">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1440" height="2560"></canvas>
+<script>
+// Deutsche Altstädte: Serien-Overlay (Stil "Modern B": Instrument Serif + Inter, Nachtblau-Glas, Ocker-Akzent).
+// draw(t) zeichnet das transparente Overlay zum Zeitpunkt t, kapak() das Cover. Daten: window.VERI (veri.json).
+const W=1440,H=2560,c=document.getElementById('c');let x=c.getContext('2d');
+const V=window.VERI||{};
+const SAFE_T=256,SAFE_B=1997,MX=120;            // 9:16: oben 10 %, unten 22 % frei
+const MODUS=V.typo?'rein':(V.textStil||'glas');   // glas | schatten | kontur | verlauf
+const OCKER='#E6B54A',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
+const TS=V.typo==='zarif'?["'Cormorant Garamond'",500,1.15,1,0]:{instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
+const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px ${V.typo?'Manrope':'Inter'}`;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3), eio=t=>(t=cl(t),t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2);
+const fenster=(t,t0,t1,ein=.5,aus=.4)=>cl((t-t0)/ein)*cl((t1-t)/aus);
+const ls=v=>{x.letterSpacing=v+'px'};
+const br=s=>x.measureText(s).width;
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function sch(b=24,a=.45,oy=4){x.shadowColor=`rgba(0,0,0,${a})`;x.shadowBlur=b;x.shadowOffsetY=oy}
+function ns(){x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
+// weiche, kantenlose Abdunklung hinter Text (geditherte Ellipse, kein Banding, Cache je Größe)
+const HOFC={};function hofText(cx,cy,rw,rh,st=.5){rw=Math.round(rw/16)*16;rh=Math.round(rh/16)*16;const key=rw+'x'+rh;let cv=HOFC[key];
+ if(!cv){const img=new ImageData(rw*2,rh*2);let s=11;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  for(let y=0;y<rh*2;y++)for(let i=0;i<rw*2;i++){const d=Math.hypot((i-rw)/rw,(y-rh)/rh);const v=cl(1-d);img.data[(y*rw*2+i)*4+3]=Math.max(0,Math.min(255,Math.round(255*v*v*(3-2*v)+r()*2-1)))}
+  cv=HOFC[key]=document.createElement('canvas');cv.width=rw*2;cv.height=rh*2;cv.getContext('2d').putImageData(img,0,0)}
+ x.save();x.globalAlpha*=st;x.shadowColor='transparent';x.drawImage(cv,cx-rw,cy-rh);x.restore()}
+function glas(X,Y,w,h,r=28){if(V.typo){hofText(X+w/2,Y+h/2,w/2+170,h/2+150,.55);return}if(MODUS!=='glas')return;x.save();sch(40,.25,10);x.fillStyle=GLAS;rr(X,Y,w,h,r);x.fill();ns();x.strokeStyle=RAND;x.lineWidth=2;rr(X+1,Y+1,w-2,h-2,r);x.stroke();x.restore()}
+// Text, der von unten aus einer Maske auftaucht (Premium-Reveal)
+function auftauchen(txt,X,Y,p,hoehe){x.save();x.beginPath();x.rect(0,Y-hoehe,W,hoehe*1.28);x.clip();x.globalAlpha*=cl(p*1.6);x.fillText(txt,X,Y+(1-eo(p))*hoehe*.7);x.restore()}
+function label(txt,X,Y,farbe=OCKER,s=30,a='left'){x.font=SANS(600,s);ls(s*.28);x.fillStyle=farbe;x.textAlign=a;x.fillText(txt.toUpperCase(),X+(a==='center'?s*.14:0),Y);ls(0)}
+// Serienzeichen: schlanker Fachwerkgiebel
+function giebel(cx,cy,s,farbe,lw,p=1){x.save();x.translate(cx,cy);x.strokeStyle=farbe;x.lineWidth=lw;x.lineJoin=x.lineCap='round';
+ const w=s*.74,h=s*.46,top=-h/2-s*.3;const L=[[-w/2,-h/2,0,top],[0,top,w/2,-h/2],[-w/2+s*.05,-h/2,-w/2+s*.05,h/2],[w/2-s*.05,-h/2,w/2-s*.05,h/2],[-w/2+s*.05,h/2,w/2-s*.05,h/2],[-w/2+s*.05,0,w/2-s*.05,0],[0,-h/2,0,h/2],[-w/2+s*.05,0,0,h/2],[0,0,-w/2+s*.05,h/2]];
+ L.forEach((l,i)=>{const q=cl(p*L.length-i);if(q<=0)return;x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[0]+(l[2]-l[0])*q,l[1]+(l[3]-l[1])*q);x.stroke()});x.restore()}
+function marke(cx,y,p,a='center'){ // "⌂ DEUTSCHE ALTSTÄDTE · Nº 01"
+ const teil=String(V.teil||1).padStart(2,'0');x.font=SANS(600,30);ls(8.4);const txt=`DEUTSCHE ALTSTÄDTE   Nº ${teil}`;const w=br(txt);ls(0);
+ const gx=a==='center'?cx-w/2-40:cx+18;giebel(gx,y-12,46,OCKER,3.2,p);x.globalAlpha*=cl(p*1.5);label(txt,a==='center'?cx+30:cx+60,y,WEISS,30,a==='center'?'center':'left')}
+
+// ---------- Untertitel: Inter 600, Wort für Wort aufhellend, dezentes Glas ----------
+function zeilen(txt,maxw){const ws=txt.split(' ');const L=[];let z='';for(const w of ws){const p=z?z+' '+w:w;if(br(p)>maxw&&z){L.push(z);z=w}else z=p}if(z)L.push(z);return L}
+const VURGU=new Set((V.vurgu||[]).flatMap(v=>v.split(' ')));
+const rein=w=>w.replace(/[.,:;!?„“–]/g,'');
+function wortZeiten(a,b,ws){const g=ws.map(w=>w.length+2),s=g.reduce((p,q)=>p+q,0);let acc=a;return ws.map((w,i)=>{const st=acc;acc+=(b-a)*g[i]/s;return st})}
+function untertitel(t){
+ const seg=(V.altyazi||[]).find(s=>t>=s[0]-.05&&t<s[1]+.1);if(!seg)return;
+ const al=cl((t-seg[0]+.05)/.15)*cl((seg[1]+.1-t)/.12);if(al<=0)return;
+ const fs=70,lh=fs*1.3;x.font=SANS(600,fs);ls(-.6);
+ const L=zeilen(seg[2],W-2*MX-80);const y0=SAFE_B-60-(L.length-1)*lh;const ws=seg[2].split(' '),zt=wortZeiten(seg[0],seg[1],ws);
+ x.save();x.globalAlpha=al;x.textAlign='left';
+ const bmax=Math.max(...L.map(br));glas(W/2-bmax/2-40,y0-fs-22,bmax+80,(L.length-1)*lh+fs+58,26);
+ let k=0;L.forEach((z,i)=>{const y=y0+i*lh;let X=W/2-br(z)/2;
+  z.split(' ').forEach(w=>{const seit=t-zt[k];const p=cl(seit/.18);x.globalAlpha=al*(MODUS==='glas'?.5+.5*p:1);
+   if(MODUS==='kontur'||MODUS==='verlauf'){x.lineJoin='round';x.lineWidth=9;x.strokeStyle='rgba(12,14,20,.82)';x.strokeText(w,X,y+(1-eo(p))*6)}x.fillStyle=VURGU.has(rein(w))?OCKER:WEISS;x.fillText(w,X,y+(1-eo(p))*6);X+=br(w+' ');k++})});
+ x.restore();ls(0)}
+
+// ---------- Hook-Jahr ----------
+function jahr(o,t){const a=fenster(t,o.t0,o.t1,.3,.35);if(a<=0)return;const p=(t-o.t0)/.8;
+ x.save();x.globalAlpha=a;x.textAlign='center';const y=SAFE_T+380;
+ x.font=SERIF(340);sch(40,.35,6);x.fillStyle=WEISS;auftauchen(o.metin,W/2,y,p,300);ns();
+ const lw=420*eo((t-o.t0-.35)/.7);x.fillStyle=OCKER;x.fillRect(W/2-lw/2,y+54,lw,4);
+ x.font=SANS(500,44);ls(-.3);sch(18,.55,3);x.fillStyle=WEISS;x.globalAlpha=a*cl((t-o.t0-.5)/.5);x.fillText(o.alt,W/2,y+140);
+ x.restore();ls(0);ns()}
+
+// ---------- Karte: Deutschland → Wetzlar, mit Serientitel ----------
+let KARTE=null;
+function karteVorb(){const k=V.karte;if(!k)return;let a=1e9,b=-1e9,c2=1e9,d=-1e9;for(const r of k.umriss)for(const [lo,la] of r){a=Math.min(a,lo);b=Math.max(b,lo);c2=Math.min(c2,la);d=Math.max(d,la)}
+ const kos=Math.cos((c2+d)/2*Math.PI/180);KARTE={k,minLo:a,maxLa:d,kos,bw:(b-a)*kos,bh:d-c2}}
+function karte(t){const k=V.karte;if(!k||!KARTE)return;const a=fenster(t,k.t0,k.t1,.45,.45);if(a<=0)return;const z=t-k.t0;
+ const PW=780,PX=(W-PW)/2,PY=SAFE_T+120,PH=880;
+ x.save();x.globalAlpha=a;
+ if(!V.typo)marke(W/2,SAFE_T+62,cl(z/1.0));
+ const ein=eo(z/.6);x.translate(0,(1-ein)*40);glas(PX,PY,PW,PH,34);
+ x.save();if(!V.typo){rr(PX,PY,PW,PH,34);x.clip()}
+ const s0=Math.min((PW-160)/KARTE.bw,(PH-140)/KARTE.bh);const proj=(lo,la)=>[(lo-KARTE.minLo)*KARTE.kos,(KARTE.maxLa-la)];
+ const [wx,wy]=proj(...k.punkt);const ox=PX+PW/2-KARTE.bw*s0/2,oy=PY+PH/2-KARTE.bh*s0/2;
+ const zoom=1+.35*eio((z-1.3)/1.9);const fx=ox+wx*s0,fy=oy+wy*s0;           // Zoom zum Punkt, Punkt wandert zur Mitte
+ const zx=PX+PW/2,zy=PY+PH*.48,m=.5*eio((z-1.3)/1.9);
+ const T=(X,Y)=>[(X-fx)*zoom+fx+(zx-fx)*m,(Y-fy)*zoom+fy+(zy-fy)*m];
+ const zp=cl((z-.15)/1.1);                                                    // Umriss zeichnet sich
+ x.lineJoin='round';
+ k.umriss.forEach((r,ri)=>{const n=Math.floor(r.length*(ri?cl(zp*1.5-.5):zp));if(n<2)return;x.beginPath();
+  for(let i=0;i<n;i++){const [X,Y]=T(ox+proj(...r[i])[0]*s0,oy+proj(...r[i])[1]*s0);i?x.lineTo(X,Y):x.moveTo(X,Y)}
+  if(zp>=1){x.closePath();x.fillStyle=`rgba(255,255,255,${.07*cl((z-1.2)/.4)})`;x.fill()}
+  if(V.typo)sch(14,.6,2);x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=V.typo?3.4:3;x.stroke();ns()});
+ for(const [ad,lo,la] of (k.ref||[["Frankfurt",8.675,50.11]])){const [X,Y]=T(ox+proj(lo,la)[0]*s0,oy+proj(lo,la)[1]*s0);const ra=cl((z-1.0)/.4);
+  x.globalAlpha=a*ra*.8;x.fillStyle=WEISS;x.beginPath();x.arc(X,Y,6,0,7);x.fill();x.font=SANS(500,30);x.textAlign='left';x.fillText(ad,X+18,Y+10);x.globalAlpha=a}
+ const [PXw,PYw]=T(fx,fy);const pp=cl((z-.9)/.4);
+ if(pp>0){for(let i=0;i<2;i++){const ph=((z*0.8+i*.5)%1);x.globalAlpha=a*(1-ph)*.7;x.strokeStyle=OCKER;x.lineWidth=3;x.beginPath();x.arc(PXw,PYw,14+ph*70,0,7);x.stroke()}
+  x.globalAlpha=a;x.fillStyle=OCKER;x.beginPath();x.arc(PXw,PYw,13*eo(pp),0,7);x.fill();x.strokeStyle=WEISS;x.lineWidth=3;x.stroke();
+  const lp=cl((z-1.6)/.5);x.globalAlpha=a*lp;x.font=SANS(600,34);ls(6);x.fillStyle=WEISS;x.textAlign='left';x.fillText(k.label.toUpperCase(),PXw+36,PYw+12);ls(0)}
+ x.restore();
+ karteTitel(a,z,PY,PH);x.restore();ls(0);ns()}
+function karteTitel(a,z,PY,PH){x.save();
+ x.globalAlpha=a;x.textAlign='center';x.font=SERIF(210);sch(40,.4,6);x.fillStyle=WEISS;auftauchen(V.stadt||'',W/2,PY+PH+215,(z-.5)/.9,190);ns();
+ x.globalAlpha=a*cl((z-1.1)/.5);x.font=SANS(500,40);ls(-.2);sch(16,.55,3);x.fillStyle='rgba(255,255,255,.92)';x.fillText(k.unter,W/2,PY+PH+290);
+ x.restore();ls(0);ns()}
+
+// ---------- Person (Goethe) ----------
+function person(o,t){const a=fenster(t,o.t0,o.t1,.4,.4);if(a<=0)return;const z=t-o.t0;const y=o.y||1360;
+ x.save();x.globalAlpha=a;x.textAlign='left';const X=MX+20;
+ glas(X-20,y-260,760,360,30);
+ const hl=eo(z/.6);x.fillStyle=OCKER;x.fillRect(X,y-250,4,300*hl);
+ x.globalAlpha=a*cl(z/.4);x.font=SANS(600,32);ls(8);sch(14,.6,2);x.fillStyle=WEISS;x.fillText(o.ust.toUpperCase(),X+40,y-190);ls(0);
+ x.globalAlpha=a;x.font=SERIF(200,true);sch(36,.45,6);auftauchen(o.ad,X+32,y-10,(z-.15)/.8,180);ns();
+ x.globalAlpha=a*cl((z-.6)/.5);x.font=SANS(500,40);sch(14,.6,2);x.fillStyle='rgba(255,255,255,.9)';x.fillText(o.alt,X+40,y+48);
+ x.restore();ls(0);ns()}
+
+// ---------- Zeitleiste ----------
+function zeitleiste(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0;const y=o.y||1420,X0=MX+60,X1=W-MX-140;
+ x.save();x.globalAlpha=a;const lw=(X1-X0)*eio(z/1.4);glas(MX,y-150,W-2*MX-60,300,30);
+ x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X0,y,X1-X0,3);x.fillStyle=OCKER;
+ const pts=o.punkte,n=pts.length;
+ pts.forEach(([tp,jahr,txt],i)=>{const px=X0+(X1-X0)*(n===1?.5:i/(n-1))*.66+40;const p=cl((t-tp)/.5);if(p<=0)return;
+  const fortschritt=Math.min(lw+X0,px);x.fillStyle=OCKER;x.fillRect(X0,y-1.5,fortschritt-X0,6);
+  x.globalAlpha=a*p;x.beginPath();x.arc(px,y+1,14*eo(p),0,7);x.fill();x.strokeStyle=WEISS;x.lineWidth=3;x.stroke();
+  x.textAlign='left';x.font=SERIF(86);x.fillStyle=WEISS;auftauchen(jahr,px-30,y-42,p,80);
+  x.font=SANS(500,36);x.fillStyle='rgba(255,255,255,.92)';x.fillText(txt,px-30,y+78);x.globalAlpha=a});
+ x.restore();ls(0)}
+
+// ---------- Farbfelder (Frack, Weste) ----------
+function farben(o,t){const a=fenster(t,o.t0,o.t1,.35,.4);if(a<=0)return;const y0=o.y||1240;
+ x.save();x.globalAlpha=a;o.farben.forEach(([tp,f,txt],i)=>{const p=eo((t-tp)/.55);if(p<=0)return;const y=y0+i*150,X=MX+20;
+  x.globalAlpha=a*cl((t-tp)/.3);x.font=SANS(600,46);const w=br(txt)+170;glas(X-(1-p)*30,y-60,w,118,59);
+  x.fillStyle=f;x.beginPath();x.arc(X+59-(1-p)*30,y-1,36*p,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;x.stroke();
+  x.fillStyle=WEISS;x.textAlign='left';x.fillText(txt,X+120-(1-p)*30,y+16)});
+ x.restore()}
+
+// ---------- Ort ----------
+function ort(o,t){const a=fenster(t,o.t0,o.t1,.4,.35);if(a<=0)return;const p=eo((t-o.t0)/.6);const y=o.y||1500,X=MX+20;
+ x.save();x.globalAlpha=a;x.font=SANS(600,42);const w=br(o.metin)+150;glas(X-(1-p)*30,y-58,w,112,56);
+ const px=X+60-(1-p)*30;x.fillStyle=OCKER;x.beginPath();x.arc(px,y-12,17,Math.PI,0);x.lineTo(px,y+22);x.closePath();x.fill();x.fillStyle=GLAS;x.beginPath();x.arc(px,y-12,6,0,7);x.fill();
+ x.fillStyle=WEISS;x.textAlign='left';x.fillText(o.metin,X+104-(1-p)*30,y+14);x.restore()}
+
+// ---------- Endkarte ----------
+function ende(t){const e=V.ende;if(!e||t<e.t0)return;const z=t-e.t0,a=cl(z/.45);const cy=SAFE_T+560;
+ x.save();x.globalAlpha=a;x.textAlign='center';glas(W/2-470,cy-330,940,620,36);
+ marke(W/2,cy-200,cl(z/1));
+ let fsz=170;x.font=SERIF(fsz);while(br(e.zeile)>860&&fsz>90){fsz-=6;x.font=SERIF(fsz)}x.fillStyle=WEISS;auftauchen(e.zeile,W/2,cy+20,(z-.25)/.8,fsz);
+ if(!e.cta){x.restore();ls(0);return}
+ x.globalAlpha=a*cl((z-.7)/.4);const cw=320,ch=96;x.fillStyle=OCKER;rr(W/2-cw/2,cy+110,cw,ch,48);x.fill();
+ x.font=SANS(700,40);ls(1);x.fillStyle='#14203A';x.fillText(e.cta,W/2,cy+172);x.restore();ls(0)}
+
+const OFF=document.createElement('canvas');OFF.width=W;OFF.height=H;
+let VERLAUF=null;
+function verlauf(){if(VERLAUF)return VERLAUF;const y0=1340,img=new ImageData(W,H-y0);let s=12345;const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ for(let y=0;y<H-y0;y++){const u=y/(H-y0-1),a=.8*u*u*(3-2*u)*255;for(let i=0;i<W;i++){img.data[(y*W+i)*4+3]=Math.max(0,Math.min(255,Math.round(a+rnd()*2-1)))}}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H-y0;cv.getContext('2d').putImageData(img,0,0);return VERLAUF=[cv,y0]}
+const FILTER={schatten:'drop-shadow(0 0 3px rgba(0,0,0,.55)) drop-shadow(0 8px 30px rgba(0,0,0,.75))',
+ kontur:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))',
+ verlauf:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))'};
+function draw(t){if(MODUS==='glas'||MODUS==='rein')return zeichne(t);const haupt=x;x=OFF.getContext('2d');zeichne(t);x=haupt;x.clearRect(0,0,W,H);
+ if(MODUS==='verlauf'){const [cv,y0]=verlauf();const seg=(V.altyazi||[]).some(s=>t>=s[0]-.3&&t<s[1]+.3);x.globalAlpha=1;x.drawImage(cv,0,y0)}
+ x.save();x.filter=FILTER[MODUS];x.drawImage(OFF,0,0);x.restore()}
+function zeichne(t){x.clearRect(0,0,W,H);
+ karte(t);
+ for(const o of V.ogeler||[]){({jahr,person,zeitleiste,farben,ort}[o.tip]||(()=>0))(o,t)}
+ ende(t);untertitel(t)}
+
+// ---------- Cover ----------
+let BILD=null;
+function kapak(){x.clearRect(0,0,W,H);if(BILD)x.drawImage(BILD,0,0,W,H);
+ const k=V.kapak||{},y=k.y||1500;x.fillStyle='rgba(6,12,24,.16)';x.fillRect(0,0,W,H);if(V.typo)hofText(W/2,y-20,760,460,.6);
+ x.save();x.textAlign='center';marke(W/2,y-260,1);
+ x.font=SERIF(250);sch(44,.45,8);x.fillStyle=WEISS;x.fillText(V.stadt||'',W/2,y);ns();
+ x.fillStyle=OCKER;x.fillRect(W/2-90,y+52,180,4);
+ if(k.zeile){x.font=SERIF(84,true);sch(26,.6,4);x.fillStyle=WEISS;zeilen(k.zeile,1080).forEach((z,i)=>x.fillText(z,W/2,y+170+i*96))}
+ x.restore();ns()}
+</script><script src="typo.js"></script><script>
+window.ladeBild=src=>new Promise(r=>{const i=new Image();i.onload=()=>{BILD=i;r()};i.onerror=()=>r();i.src=src});
+karteVorb();
+window.hazir=document.fonts.ready;
+</script></body></html>

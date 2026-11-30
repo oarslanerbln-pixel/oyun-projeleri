@@ -91,6 +91,52 @@ if(T==='zarif'){
   haar(W/2,y+50,300,(z-.6)/.8,OCKER,3);
   const [l1,...r]=o.alt.split('. ');zeileMaske(l1+'.',COR(92),W/2,y+175,90,(z-.85)/.7);
   ls(8);zeileMaske(r.join('. ').toUpperCase(),MAN(600,36),W/2+4,y+255,44,(z-1.15)/.7);ls(0);x.restore()};
+
+ // ---------- Zähler: große Zahl zählt hoch (z. B. „800+ Jahre“, „2.000+ Fachwerkhäuser“), optional Giebelreihe ----------
+ const deZahl=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ EXTRA.zahl=function(o,t){const a=fenster(t,o.t0,o.t1,.25,.45);if(a<=0)return;const z=t-o.t0;const y=o.y||SAFE_T+500;
+  x.save();x.globalAlpha=a;hofText(W/2,y-60,660,520,.6);
+  let yo=y-300;if(o.giebel){const n=o.giebel,g=86,sp=118,x0=W/2-(n-1)*sp/2;for(let i=0;i<n;i++){const s2=g*(i%2?.86:1);giebel(x0+i*sp,yo-34+(g-s2)*.3,s2,i===(n>>1)?OCKER:'rgba(255,255,255,.92)',3,cl((z-i*.12)/.7))}yo+=10}
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,o.giebel?yo+60:yo,40,z/.6,OCKER);ls(0)}
+  const v=Math.round((o.von||0)+(o.bis-(o.von||0))*eio((z-.15)/(o.dauer||1.6)));
+  zeileMaske(deZahl(v)+(o.plus&&v===o.bis?'+':''),COR(o.gross||320),W/2,y,290,(z-.1)/.7);
+  haar(W/2,y+50,300,(z-.6)/.8,OCKER,3);
+  if(o.alt)zeileMaske(o.alt,COR(92),W/2,y+170,90,(z-.85)/.7);
+  if(o.unter){ls(8);zeileMaske(o.unter.toUpperCase(),MAN(600,36),W/2+4,y+250,44,(z-1.15)/.7);ls(0)}
+  x.restore()};
+
+ // ---------- Machtbefugnisse: Strich-Icons zeichnen sich (Krone, Münze dreht sich, Waage pendelt) ----------
+ function strich(p,fn){x.save();x.setLineDash([2400,2400]);x.lineDashOffset=2400*(1-eio(p));fn();x.restore()}
+ const ICON={
+  krone(r,p,z){strich(p,()=>{x.beginPath();x.moveTo(-r*.78,r*.42);x.lineTo(-r*.78,-r*.22);x.lineTo(-r*.39,r*.08);x.lineTo(0,-r*.5);x.lineTo(r*.39,r*.08);x.lineTo(r*.78,-r*.22);x.lineTo(r*.78,r*.42);x.closePath();x.stroke();
+   x.beginPath();x.moveTo(-r*.78,r*.62);x.lineTo(r*.78,r*.62);x.stroke()});const q=cl((p-.6)/.4);[[-r*.78,-r*.22],[0,-r*.5],[r*.78,-r*.22]].forEach(([X,Y])=>{x.beginPath();x.arc(X,Y-9,7*eo(q),0,7);x.fill()})},
+  muenze(r,p,z){const sp=Math.cos((1-eo(cl(z/1.4)))*Math.PI*5);x.scale(Math.max(.06,Math.abs(sp)),1);
+   strich(p,()=>{x.beginPath();x.arc(0,0,r*.82,-Math.PI/2,Math.PI*1.5);x.stroke();x.lineWidth*=.6;x.beginPath();x.arc(0,0,r*.6,-Math.PI/2,Math.PI*1.5);x.stroke()});
+   const q=cl((p-.5)/.5);x.globalAlpha*=q;x.lineWidth=3;x.beginPath();x.moveTo(0,-r*.36);x.lineTo(0,r*.36);x.moveTo(-r*.26,-r*.08);x.lineTo(r*.26,-r*.08);x.stroke()},
+  waage(r,p,z){const w=Math.sin(z*2.2)*.07*(1-cl((z-2)/1.5));strich(p,()=>{x.beginPath();x.moveTo(0,-r*.62);x.lineTo(0,r*.6);x.moveTo(-r*.36,r*.6);x.lineTo(r*.36,r*.6);x.stroke()});
+   const q=cl((p-.35)/.65);x.save();x.translate(0,-r*.5);x.rotate(w);strich(q,()=>{x.beginPath();x.moveTo(-r*.8,0);x.lineTo(r*.8,0);x.stroke();
+    for(const s of[-1,1]){x.save();x.translate(s*r*.8,0);x.rotate(-w);x.beginPath();x.moveTo(0,0);x.lineTo(-r*.25,r*.5);x.moveTo(0,0);x.lineTo(r*.25,r*.5);x.moveTo(-r*.32,r*.5);x.quadraticCurveTo(0,r*.82,r*.32,r*.5);x.closePath();x.stroke();x.restore()}});x.restore()}};
+ EXTRA.macht=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0;const n=o.punkte.length,row=o.zeile||210,y0=o.y||SAFE_T+300,IX=MX+110,r=56;
+  x.save();x.globalAlpha=a;hofText(W/2,y0+(n-1)*row/2-20,780,(n*row)/2+270,.78);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,y0-150,40,z/.6,OCKER);ls(0);haar(W/2,y0-122,220,(z-.2)/.7,OCKER,2)}
+  o.punkte.forEach(([tp,ic,txt],i)=>{const p=cl((t-tp)/.9);if(p<=0)return;const Y=y0+i*row;
+   x.save();x.translate(IX,Y-22);x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=2;strich(p,()=>{x.beginPath();x.arc(0,0,r*1.32,-Math.PI/2,Math.PI*1.5);x.stroke()});
+   x.strokeStyle=OCKER;x.fillStyle=OCKER;x.lineWidth=4;x.lineJoin=x.lineCap='round';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=12;(ICON[ic]||ICON.krone)(r,cl((t-tp-.1)/1),t-tp);x.restore();
+   let fs=76;x.font=COR(fs);while(br(txt)>W-IX-r*1.6-MX&&fs>50){fs-=2;x.font=COR(fs)}
+   zeileMaske(txt,COR(fs),IX+r*1.32+44,Y,fs,(t-tp-.25)/.7,WEISS,'left')});
+  x.restore()};
+
+ // ---------- Siegel: Ring zeichnet sich, umlaufende Schrift, Jahr in der Mitte ----------
+ EXTRA.siegel=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0;const cy=o.y||SAFE_T+560,cx=W/2,R=250;
+  x.save();x.globalAlpha=a;hofText(cx,cy,560,560,.62);
+  x.strokeStyle=OCKER;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*eio(z/1.1));x.stroke();
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,R-84,Math.PI/2,Math.PI/2+Math.PI*2*eio((z-.2)/1.1));x.stroke();
+  const ring=(o.ring||'')+'  ·  ',chars=[...ring],q=cl((z-.35)/1.2);x.font=MAN(600,30);x.fillStyle=WEISS;x.textAlign='center';
+  const rot=z*.12;chars.forEach((ch,i)=>{if(i/chars.length>q)return;const ang=-Math.PI/2+rot+i/chars.length*Math.PI*2;x.save();x.translate(cx+Math.cos(ang)*(R-42),cy+Math.sin(ang)*(R-42));x.rotate(ang+Math.PI/2);x.fillText(ch,0,10);x.restore()});
+  zeileMaske(o.metin,COR(150),cx,cy+40,140,(z-.5)/.8);
+  if(o.alt){ls(8);zeileMaske(o.alt.toUpperCase(),MAN(600,28),cx+4,cy-100,36,(z-.9)/.6,OCKER);ls(0)}
+  if(o.unter)zeileMaske(o.unter,COR(84),cx,cy+R+150,84,(z-1.1)/.7);
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);

@@ -347,6 +347,73 @@ if(T==='zarif'){
   etikett(o.l_zer||'ZERSTÖRT',cx-250,cy+330,cl((t-zer-.4)/.5),'rgba(232,120,95,.95)',24);etikett(o.l_erh||'ERHALTEN',cx+250,cy+330,cl((t-erh)/.5),OCKER,24);
   if(o.titel)zeileMaske(o.titel,COR(o.tgross||96),cx,cy+450,96,(t-(o.tz||erh+.2))/.8);
   x.restore()};
+ // ---------- Bühne: barocker Bühnenrahmen zeichnet sich, Vorhang schließt sich (Bayreuth) ----------
+ EXTRA.buehne=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+600,S=o.s||300;
+  const P=(dx,dy)=>[cx+dx*S,cy+dy*S],gr='rgba(255,255,255,.85)';
+  const bogen=(rx,ry,y0,n=28)=>{const r=[];for(let i=0;i<=n;i++){const w=Math.PI-i/n*Math.PI;r.push(P(Math.cos(w)*rx,y0-Math.sin(w)*ry))}return r};
+  x.save();x.globalAlpha=a;hofText(cx,cy+40,860,720,.88);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S*1.55,40,z/.6,OCKER);ls(0)}
+  zug([P(-1.75,1.1),P(1.75,1.1)],z/.6,2.5,'rgba(255,255,255,.5)');
+  zug([P(-1.3,1.1),...bogen(1.3,.55,-.55),P(1.3,1.1)],(z-.1)/1.1,4.5,OCKER);
+  zug([P(-1.0,1.1),...bogen(1.0,.4,-.42),P(1.0,1.1)],(z-.3)/1.1,3,gr);
+  for(const s of[-1,1]){zug([P(s*1.48,1.1),P(s*1.48,-.62)],(z-.35)/.7,3,gr);zug([P(s*1.4,-.62),P(s*1.56,-.62)],(z-.9)/.3,3,gr);
+   for(const [k,yy] of[[0,-.2],[1,.25],[2,.7]]){zug([P(s*1.3,yy),P(s*1.75,yy)],(z-.6-k*.12)/.4,2.5,gr);
+    for(let j=0;j<3;j++){const X=1.36+j*.13;zug([P(s*X,yy),P(s*X,yy-.16)],(z-.8-k*.12)/.3,1.8,'rgba(255,255,255,.6)')}}}
+  // Volants (Swags) oben in der Öffnung
+  const sw=[];for(let i=0;i<=40;i++){const u=i/40,X=-1+2*u;sw.push(P(X,-.3+Math.abs(Math.sin(u*Math.PI*4))*.13+(Math.sqrt(Math.max(0,1-X*X))-1)*-.0))}zug(sw,(z-.7)/.8,3,OCKER);
+  // Krone über dem Bogen
+  const kq=cl((z-1)/.7);if(kq>0){x.save();const [KX,KY]=P(0,-1.28);x.translate(KX,KY);x.strokeStyle=OCKER;x.fillStyle=OCKER;x.lineWidth=4;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;ICON.krone(S*.24,kq,z);x.restore()}
+  // Vorhang schließt sich
+  const vz=cl((t-(o.zu||o.t0+3.2))/1.1);if(vz>0){const e=eio(vz);for(const s of[-1,1]){x.save();x.beginPath();[P(-1.0,1.1),...bogen(1.0,.4,-.42),P(1.0,1.1)].forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.clip();x.beginPath();x.moveTo(...P(s*1.0,1.08));x.lineTo(...P(s*1.0,-.84));x.lineTo(...P(s*(1-e),-.84));x.lineTo(...P(s*(1-e)*.92,1.08));x.closePath();
+    x.fillStyle='rgba(96,16,28,.5)';x.fill();x.clip();for(let f=0;f<10;f++){const X0=s*(1-e*f/10),X1=s*(1-e*(f+1)/10);x.beginPath();x.moveTo(...P(X0,-.84));x.lineTo(...P((X0+X1)/2,-.84));x.quadraticCurveTo(...P((X0+X1)/2+s*.02,.4),...P((X0+X1)/2*.96,1.08));x.lineTo(...P(X0*.96,1.08));x.closePath();x.fillStyle='rgba(170,40,52,.32)';x.fill()}
+    x.strokeStyle='rgba(230,181,74,.9)';x.lineWidth=3;x.beginPath();x.moveTo(...P(s*1.0,1.0));x.lineTo(...P(s*(1-e)*.92,1.0));x.stroke();x.restore()}}
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||112),cx,cy+S*1.1+170,110,(t-(o.tz||o.t0+3.6))/.8);
+  x.restore()};
+
+ // ---------- Prunk: verschnörkelter Goldrahmen fällt weg, die Note bleibt (Wagner: Fokus auf Musik) ----------
+ EXTRA.prunk=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+580,S=o.s||300;
+  const P=(dx,dy)=>[cx+dx*S,cy+dy*S],tw=o.weg||o.t0+2.1,tf=o.fokus||o.t0+2.7,w=cl((t-tw)/.8),f=eio((t-tf)/.8);
+  x.save();x.globalAlpha=a;hofText(cx,cy+30,820,680,.88);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S*1.45,40,z/.6,OCKER);ls(0)}
+  x.save();x.globalAlpha*=1-w;x.translate(0,w*40);
+  zug([P(-1.1,-.78),P(1.1,-.78),P(1.1,.78),P(-1.1,.78)],z/1.0,4,OCKER,true);
+  zug([P(-.98,-.66),P(.98,-.66),P(.98,.66),P(-.98,.66)],(z-.2)/1.0,2,'rgba(255,255,255,.6)',true);
+  for(const [sx,sy] of[[-1,-1],[1,-1],[1,1],[-1,1]]){const sp=[];for(let i=0;i<=60;i++){const u=i/60,ang=u*Math.PI*3.2,r=.34*(1-u*.8);sp.push(P(sx*(1.1+.0)-sx*.0+sx*Math.cos(ang)*r*.9-sx*.18,sy*.78+sy*Math.sin(ang)*r*.9-sy*.16))}zug(sp,(z-.4)/1.0,3,OCKER)}
+  for(const sy of[-1,1]){const g=[];for(let i=0;i<=30;i++){const u=i/30,X=-.8+1.6*u;g.push(P(X,sy*.78+sy*(-.02)+(-sy)*Math.abs(Math.sin(u*Math.PI*3))*.14*-1))}zug(g,(z-.6)/.9,2.5,'rgba(255,255,255,.75)')}
+  const kq=cl((z-.9)/.6);if(kq>0){x.save();const [KX,KY]=P(0,-.98);x.translate(KX,KY);x.strokeStyle=OCKER;x.fillStyle=OCKER;x.lineWidth=4;ICON.krone(S*.2,kq,z);x.restore()}
+  x.restore();
+  // Achtelnote
+  const nq=cl((z-.5)/.8);if(nq>0){const sc=1+.55*f,col=f>0?`rgb(255,${255-(255-181)*f},${255-(255-74)*f})`:WEISS;x.save();x.translate(cx,cy+.05*S);x.scale(sc,sc);x.globalAlpha*=nq;
+   x.strokeStyle=col;x.fillStyle=col;x.lineWidth=7;x.lineCap='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=12;
+   x.save();x.translate(-.12*S,.3*S);x.rotate(-.42);x.beginPath();x.ellipse(0,0,.15*S,.105*S,0,0,7);x.fill();x.restore();
+   x.beginPath();x.moveTo(.015*S,.27*S);x.lineTo(.015*S,-.48*S);x.bezierCurveTo(.06*S,-.3*S,.32*S,-.28*S,.24*S,-.02*S);x.stroke();x.restore()}
+  etikett(o.l1||'ZU PRUNKVOLL',cx,cy+S*.78+90,cl((z-1)/.5)*(1-w),'rgba(255,255,255,.85)',26);
+  if(w>0){const [X0,Y0]=[cx-170,cy+S*.78+81];x.save();x.globalAlpha*=1-w;x.strokeStyle='rgba(232,120,95,.95)';x.lineWidth=4;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X0+340*eo(w*2),Y0);x.stroke();x.restore()}
+  etikett(o.l2||'FOKUS: MUSIK',cx,cy+S*.78+90,cl((t-tf-.2)/.5),OCKER,26);
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+S*.78+230,100,(t-(o.tz||tf+.3))/.8);
+  x.restore()};
+
+ // ---------- Hügel: Grüner Hügel zeichnet sich, Festspielhaus baut sich, Klangwellen, Warteliste ----------
+ EXTRA.huegel=function(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+640,S=o.s||300;
+  const P=(dx,dy)=>[cx+dx*S,cy+dy*S],gr='rgba(255,255,255,.88)',hy=X=>.9-.72*Math.exp(-Math.pow(X/1.0,2));
+  x.save();x.globalAlpha=a;hofText(cx,cy+40,880,740,.9);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S*1.4,40,z/.6,OCKER);ls(0)}
+  const hp=[];for(let i=0;i<=60;i++){const X=-2+4*i/60;hp.push(P(X,hy(X)))}zug(hp,z/1.0,4,'rgba(150,205,125,.92)');
+  const gq=cl((z-.8)/.6);if(gq>0){x.save();x.globalAlpha*=gq*.18;x.fillStyle='rgb(120,180,100)';x.beginPath();hp.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));x.lineTo(...P(2,.9));x.closePath();x.fill();x.restore()}
+  const b=t-(o.bau||o.t0+.9),y0=hy(0)+.02;
+  zug([P(-.62,y0),P(-.62,y0-.36),P(.62,y0-.36),P(.62,y0)],b/.8,3.5,gr);
+  zug([P(-.34,y0-.36),P(-.34,y0-.78),P(0,y0-.98),P(.34,y0-.78),P(.34,y0-.36)],(b-.4)/.8,3.5,gr);
+  zug([P(-.26,y0),P(-.26,y0-.22),P(0,y0-.34),P(.26,y0-.22),P(.26,y0)],(b-.7)/.6,3,OCKER);
+  for(let i=0;i<4;i++){const X=-.18+i*.12;zug([P(X,y0),P(X,y0-.2)],(b-1-i*.06)/.3,2.5,OCKER)}
+  for(let i=0;i<6;i++){const X=-.54+i*.2+(i>2?.08:0)-(i<3?.0:0);if(Math.abs(X)<.28)continue;zug([P(X,y0-.1),P(X,y0-.24)],(b-1.1)/.3,2,'rgba(255,255,255,.55)')}
+  etikett(o.l1||'FESTSPIELHAUS',cx,cy+S*.9+70,(b-1)/.5,WEISS,26);etikett(o.l2||'GRÜNER HÜGEL',cx,cy+S*.9+112,(b-1.3)/.5,'rgba(160,215,135,.95)',22);
+  // Klangwellen aus dem Bühnenhaus
+  const ak=t-(o.akustik||o.t0+5);if(ak>0){const [QX,QY]=P(0,y0-.6);for(let i=0;i<4;i++){const ph=(ak*.45+i/4)%1;for(const s of[-1,1]){x.save();x.globalAlpha*=cl(ak/.6)*(1-ph)*.85;x.strokeStyle=OCKER;x.lineWidth=3;x.beginPath();
+    const R=.45*S+ph*1.25*S;x.arc(QX,QY,R,s>0?-.55:Math.PI-.55+1.1-1.1,s>0?.15:Math.PI+.55);x.stroke();x.restore()}}
+   etikett(o.l3||'AKUSTIK',cx+1.55*S,cy-.55*S,cl((ak-.4)/.5),OCKER,22)}
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+S*.9+260,100,(t-(o.tz||o.t0+3.7))/.8);
+  if(o.titel2)zeileMaske(o.titel2,COR(o.tgross2||84),cx,cy+S*.9+370,84,(t-(o.tz2||o.t0+7))/.8,OCKER);
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);

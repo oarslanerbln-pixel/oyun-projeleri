@@ -6,9 +6,10 @@
 <script>
 // Deutsche Altstädte: Serien-Overlay (Stil "Modern B": Instrument Serif + Inter, Nachtblau-Glas, Ocker-Akzent).
 // draw(t) zeichnet das transparente Overlay zum Zeitpunkt t, kapak() das Cover. Daten: window.VERI (veri.json).
-const W=1440,H=2560,c=document.getElementById('c'),x=c.getContext('2d');
+const W=1440,H=2560,c=document.getElementById('c');let x=c.getContext('2d');
 const V=window.VERI||{};
 const SAFE_T=256,SAFE_B=1997,MX=120;            // 9:16: oben 10 %, unten 22 % frei
+const MODUS=V.textStil||'glas';   // glas | schatten | kontur | verlauf
 const OCKER='#E6B54A',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
 const TS={instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
 const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px Inter`;
@@ -20,7 +21,7 @@ const br=s=>x.measureText(s).width;
 function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 function sch(b=24,a=.45,oy=4){x.shadowColor=`rgba(0,0,0,${a})`;x.shadowBlur=b;x.shadowOffsetY=oy}
 function ns(){x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
-function glas(X,Y,w,h,r=28){x.save();sch(40,.25,10);x.fillStyle=GLAS;rr(X,Y,w,h,r);x.fill();ns();x.strokeStyle=RAND;x.lineWidth=2;rr(X+1,Y+1,w-2,h-2,r);x.stroke();x.restore()}
+function glas(X,Y,w,h,r=28){if(MODUS!=='glas')return;x.save();sch(40,.25,10);x.fillStyle=GLAS;rr(X,Y,w,h,r);x.fill();ns();x.strokeStyle=RAND;x.lineWidth=2;rr(X+1,Y+1,w-2,h-2,r);x.stroke();x.restore()}
 // Text, der von unten aus einer Maske auftaucht (Premium-Reveal)
 function auftauchen(txt,X,Y,p,hoehe){x.save();x.beginPath();x.rect(0,Y-hoehe,W,hoehe*1.28);x.clip();x.globalAlpha*=cl(p*1.6);x.fillText(txt,X,Y+(1-eo(p))*hoehe*.7);x.restore()}
 function label(txt,X,Y,farbe=OCKER,s=30,a='left'){x.font=SANS(600,s);ls(s*.28);x.fillStyle=farbe;x.textAlign=a;x.fillText(txt.toUpperCase(),X+(a==='center'?s*.14:0),Y);ls(0)}
@@ -45,8 +46,8 @@ function untertitel(t){
  x.save();x.globalAlpha=al;x.textAlign='left';
  const bmax=Math.max(...L.map(br));glas(W/2-bmax/2-40,y0-fs-22,bmax+80,(L.length-1)*lh+fs+58,26);
  let k=0;L.forEach((z,i)=>{const y=y0+i*lh;let X=W/2-br(z)/2;
-  z.split(' ').forEach(w=>{const seit=t-zt[k];const p=cl(seit/.18);x.globalAlpha=al*(.5+.5*p);
-   x.fillStyle=VURGU.has(rein(w))?OCKER:WEISS;x.fillText(w,X,y+(1-eo(p))*6);X+=br(w+' ');k++})});
+  z.split(' ').forEach(w=>{const seit=t-zt[k];const p=cl(seit/.18);x.globalAlpha=al*(MODUS==='glas'?.5+.5*p:1);
+   if(MODUS==='kontur'||MODUS==='verlauf'){x.lineJoin='round';x.lineWidth=9;x.strokeStyle='rgba(12,14,20,.82)';x.strokeText(w,X,y+(1-eo(p))*6)}x.fillStyle=VURGU.has(rein(w))?OCKER:WEISS;x.fillText(w,X,y+(1-eo(p))*6);X+=br(w+' ');k++})});
  x.restore();ls(0)}
 
 // ---------- Hook-Jahr ----------
@@ -130,11 +131,23 @@ function ort(o,t){const a=fenster(t,o.t0,o.t1,.4,.35);if(a<=0)return;const p=eo(
 function ende(t){const e=V.ende;if(!e||t<e.t0)return;const z=t-e.t0,a=cl(z/.45);const cy=SAFE_T+560;
  x.save();x.globalAlpha=a;x.textAlign='center';glas(W/2-470,cy-330,940,620,36);
  marke(W/2,cy-200,cl(z/1));
- x.font=SERIF(170);x.fillStyle=WEISS;auftauchen(e.zeile,W/2,cy+20,(z-.25)/.8,160);
+ let fsz=170;x.font=SERIF(fsz);while(br(e.zeile)>860&&fsz>90){fsz-=6;x.font=SERIF(fsz)}x.fillStyle=WEISS;auftauchen(e.zeile,W/2,cy+20,(z-.25)/.8,fsz);
+ if(!e.cta){x.restore();ls(0);return}
  x.globalAlpha=a*cl((z-.7)/.4);const cw=320,ch=96;x.fillStyle=OCKER;rr(W/2-cw/2,cy+110,cw,ch,48);x.fill();
  x.font=SANS(700,40);ls(1);x.fillStyle='#14203A';x.fillText(e.cta,W/2,cy+172);x.restore();ls(0)}
 
-function draw(t){x.clearRect(0,0,W,H);
+const OFF=document.createElement('canvas');OFF.width=W;OFF.height=H;
+let VERLAUF=null;
+function verlauf(){if(VERLAUF)return VERLAUF;const y0=1340,img=new ImageData(W,H-y0);let s=12345;const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ for(let y=0;y<H-y0;y++){const u=y/(H-y0-1),a=.8*u*u*(3-2*u)*255;for(let i=0;i<W;i++){img.data[(y*W+i)*4+3]=Math.max(0,Math.min(255,Math.round(a+rnd()*2-1)))}}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H-y0;cv.getContext('2d').putImageData(img,0,0);return VERLAUF=[cv,y0]}
+const FILTER={schatten:'drop-shadow(0 0 3px rgba(0,0,0,.55)) drop-shadow(0 8px 30px rgba(0,0,0,.75))',
+ kontur:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))',
+ verlauf:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))'};
+function draw(t){if(MODUS==='glas')return zeichne(t);const haupt=x;x=OFF.getContext('2d');zeichne(t);x=haupt;x.clearRect(0,0,W,H);
+ if(MODUS==='verlauf'){const [cv,y0]=verlauf();const seg=(V.altyazi||[]).some(s=>t>=s[0]-.3&&t<s[1]+.3);x.globalAlpha=1;x.drawImage(cv,0,y0)}
+ x.save();x.filter=FILTER[MODUS];x.drawImage(OFF,0,0);x.restore()}
+function zeichne(t){x.clearRect(0,0,W,H);
  karte(t);
  for(const o of V.ogeler||[]){({jahr,person,zeitleiste,farben,ort}[o.tip]||(()=>0))(o,t)}
  ende(t);untertitel(t)}

@@ -9,10 +9,10 @@
 const W=1440,H=2560,c=document.getElementById('c');let x=c.getContext('2d');
 const V=window.VERI||{};
 const SAFE_T=256,SAFE_B=1997,MX=120;            // 9:16: oben 10 %, unten 22 % frei
-const MODUS=V.textStil||'glas';   // glas | schatten | kontur | verlauf
+const MODUS=V.typo?'rein':(V.textStil||'glas');   // glas | schatten | kontur | verlauf
 const OCKER='#E6B54A',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
-const TS={instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
-const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px Inter`;
+const TS=V.typo==='zarif'?["'Cormorant Garamond'",500,1.15,1,0]:{instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
+const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px ${V.typo?'Manrope':'Inter'}`;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const eo=t=>1-Math.pow(1-cl(t),3), eio=t=>(t=cl(t),t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2);
 const fenster=(t,t0,t1,ein=.5,aus=.4)=>cl((t-t0)/ein)*cl((t1-t)/aus);
@@ -21,7 +21,13 @@ const br=s=>x.measureText(s).width;
 function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 function sch(b=24,a=.45,oy=4){x.shadowColor=`rgba(0,0,0,${a})`;x.shadowBlur=b;x.shadowOffsetY=oy}
 function ns(){x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
-function glas(X,Y,w,h,r=28){if(MODUS!=='glas')return;x.save();sch(40,.25,10);x.fillStyle=GLAS;rr(X,Y,w,h,r);x.fill();ns();x.strokeStyle=RAND;x.lineWidth=2;rr(X+1,Y+1,w-2,h-2,r);x.stroke();x.restore()}
+// weiche, kantenlose Abdunklung hinter Text (geditherte Ellipse, kein Banding, Cache je Größe)
+const HOFC={};function hofText(cx,cy,rw,rh,st=.5){rw=Math.round(rw/16)*16;rh=Math.round(rh/16)*16;const key=rw+'x'+rh;let cv=HOFC[key];
+ if(!cv){const img=new ImageData(rw*2,rh*2);let s=11;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  for(let y=0;y<rh*2;y++)for(let i=0;i<rw*2;i++){const d=Math.hypot((i-rw)/rw,(y-rh)/rh);const v=cl(1-d);img.data[(y*rw*2+i)*4+3]=Math.max(0,Math.min(255,Math.round(255*v*v*(3-2*v)+r()*2-1)))}
+  cv=HOFC[key]=document.createElement('canvas');cv.width=rw*2;cv.height=rh*2;cv.getContext('2d').putImageData(img,0,0)}
+ x.save();x.globalAlpha*=st;x.shadowColor='transparent';x.drawImage(cv,cx-rw,cy-rh);x.restore()}
+function glas(X,Y,w,h,r=28){if(V.typo){hofText(X+w/2,Y+h/2,w/2+170,h/2+150,.55);return}if(MODUS!=='glas')return;x.save();sch(40,.25,10);x.fillStyle=GLAS;rr(X,Y,w,h,r);x.fill();ns();x.strokeStyle=RAND;x.lineWidth=2;rr(X+1,Y+1,w-2,h-2,r);x.stroke();x.restore()}
 // Text, der von unten aus einer Maske auftaucht (Premium-Reveal)
 function auftauchen(txt,X,Y,p,hoehe){x.save();x.beginPath();x.rect(0,Y-hoehe,W,hoehe*1.28);x.clip();x.globalAlpha*=cl(p*1.6);x.fillText(txt,X,Y+(1-eo(p))*hoehe*.7);x.restore()}
 function label(txt,X,Y,farbe=OCKER,s=30,a='left'){x.font=SANS(600,s);ls(s*.28);x.fillStyle=farbe;x.textAlign=a;x.fillText(txt.toUpperCase(),X+(a==='center'?s*.14:0),Y);ls(0)}
@@ -65,9 +71,9 @@ function karteVorb(){const k=V.karte;if(!k)return;let a=1e9,b=-1e9,c2=1e9,d=-1e9
 function karte(t){const k=V.karte;if(!k||!KARTE)return;const a=fenster(t,k.t0,k.t1,.45,.45);if(a<=0)return;const z=t-k.t0;
  const PW=780,PX=(W-PW)/2,PY=SAFE_T+120,PH=880;
  x.save();x.globalAlpha=a;
- marke(W/2,SAFE_T+62,cl(z/1.0));
+ if(!V.typo)marke(W/2,SAFE_T+62,cl(z/1.0));
  const ein=eo(z/.6);x.translate(0,(1-ein)*40);glas(PX,PY,PW,PH,34);
- x.save();rr(PX,PY,PW,PH,34);x.clip();
+ x.save();if(!V.typo){rr(PX,PY,PW,PH,34);x.clip()}
  const s0=Math.min((PW-160)/KARTE.bw,(PH-140)/KARTE.bh);const proj=(lo,la)=>[(lo-KARTE.minLo)*KARTE.kos,(KARTE.maxLa-la)];
  const [wx,wy]=proj(...k.punkt);const ox=PX+PW/2-KARTE.bw*s0/2,oy=PY+PH/2-KARTE.bh*s0/2;
  const zoom=1+.35*eio((z-1.3)/1.9);const fx=ox+wx*s0,fy=oy+wy*s0;           // Zoom zum Punkt, Punkt wandert zur Mitte
@@ -78,7 +84,7 @@ function karte(t){const k=V.karte;if(!k||!KARTE)return;const a=fenster(t,k.t0,k.
  k.umriss.forEach((r,ri)=>{const n=Math.floor(r.length*(ri?cl(zp*1.5-.5):zp));if(n<2)return;x.beginPath();
   for(let i=0;i<n;i++){const [X,Y]=T(ox+proj(...r[i])[0]*s0,oy+proj(...r[i])[1]*s0);i?x.lineTo(X,Y):x.moveTo(X,Y)}
   if(zp>=1){x.closePath();x.fillStyle=`rgba(255,255,255,${.07*cl((z-1.2)/.4)})`;x.fill()}
-  x.strokeStyle='rgba(255,255,255,.88)';x.lineWidth=3;x.stroke()});
+  if(V.typo)sch(14,.6,2);x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=V.typo?3.4:3;x.stroke();ns()});
  for(const [ad,lo,la] of (k.ref||[["Frankfurt",8.675,50.11]])){const [X,Y]=T(ox+proj(lo,la)[0]*s0,oy+proj(lo,la)[1]*s0);const ra=cl((z-1.0)/.4);
   x.globalAlpha=a*ra*.8;x.fillStyle=WEISS;x.beginPath();x.arc(X,Y,6,0,7);x.fill();x.font=SANS(500,30);x.textAlign='left';x.fillText(ad,X+18,Y+10);x.globalAlpha=a}
  const [PXw,PYw]=T(fx,fy);const pp=cl((z-.9)/.4);
@@ -86,7 +92,8 @@ function karte(t){const k=V.karte;if(!k||!KARTE)return;const a=fenster(t,k.t0,k.
   x.globalAlpha=a;x.fillStyle=OCKER;x.beginPath();x.arc(PXw,PYw,13*eo(pp),0,7);x.fill();x.strokeStyle=WEISS;x.lineWidth=3;x.stroke();
   const lp=cl((z-1.6)/.5);x.globalAlpha=a*lp;x.font=SANS(600,34);ls(6);x.fillStyle=WEISS;x.textAlign='left';x.fillText(k.label.toUpperCase(),PXw+36,PYw+12);ls(0)}
  x.restore();
- // Stadtname + Unterzeile unter der Karte
+ karteTitel(a,z,PY,PH);x.restore();ls(0);ns()}
+function karteTitel(a,z,PY,PH){x.save();
  x.globalAlpha=a;x.textAlign='center';x.font=SERIF(210);sch(40,.4,6);x.fillStyle=WEISS;auftauchen(V.stadt||'',W/2,PY+PH+215,(z-.5)/.9,190);ns();
  x.globalAlpha=a*cl((z-1.1)/.5);x.font=SANS(500,40);ls(-.2);sch(16,.55,3);x.fillStyle='rgba(255,255,255,.92)';x.fillText(k.unter,W/2,PY+PH+290);
  x.restore();ls(0);ns()}
@@ -144,7 +151,7 @@ function verlauf(){if(VERLAUF)return VERLAUF;const y0=1340,img=new ImageData(W,H
 const FILTER={schatten:'drop-shadow(0 0 3px rgba(0,0,0,.55)) drop-shadow(0 8px 30px rgba(0,0,0,.75))',
  kontur:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))',
  verlauf:'drop-shadow(2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(-2.2px 0 0 rgba(10,12,18,.95)) drop-shadow(0 2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 -2.2px 0 rgba(10,12,18,.95)) drop-shadow(0 6px 22px rgba(0,0,0,.6))'};
-function draw(t){if(MODUS==='glas')return zeichne(t);const haupt=x;x=OFF.getContext('2d');zeichne(t);x=haupt;x.clearRect(0,0,W,H);
+function draw(t){if(MODUS==='glas'||MODUS==='rein')return zeichne(t);const haupt=x;x=OFF.getContext('2d');zeichne(t);x=haupt;x.clearRect(0,0,W,H);
  if(MODUS==='verlauf'){const [cv,y0]=verlauf();const seg=(V.altyazi||[]).some(s=>t>=s[0]-.3&&t<s[1]+.3);x.globalAlpha=1;x.drawImage(cv,0,y0)}
  x.save();x.filter=FILTER[MODUS];x.drawImage(OFF,0,0);x.restore()}
 function zeichne(t){x.clearRect(0,0,W,H);
@@ -155,12 +162,13 @@ function zeichne(t){x.clearRect(0,0,W,H);
 // ---------- Cover ----------
 let BILD=null;
 function kapak(){x.clearRect(0,0,W,H);if(BILD)x.drawImage(BILD,0,0,W,H);
- const k=V.kapak||{},y=k.y||1500;x.fillStyle='rgba(6,12,24,.16)';x.fillRect(0,0,W,H);
+ const k=V.kapak||{},y=k.y||1500;x.fillStyle='rgba(6,12,24,.16)';x.fillRect(0,0,W,H);if(V.typo)hofText(W/2,y-20,760,460,.6);
  x.save();x.textAlign='center';marke(W/2,y-260,1);
  x.font=SERIF(250);sch(44,.45,8);x.fillStyle=WEISS;x.fillText(V.stadt||'',W/2,y);ns();
  x.fillStyle=OCKER;x.fillRect(W/2-90,y+52,180,4);
  if(k.zeile){x.font=SERIF(84,true);sch(26,.6,4);x.fillStyle=WEISS;zeilen(k.zeile,1080).forEach((z,i)=>x.fillText(z,W/2,y+170+i*96))}
  x.restore();ns()}
+</script><script src="typo.js"></script><script>
 window.ladeBild=src=>new Promise(r=>{const i=new Image();i.onload=()=>{BILD=i;r()};i.onerror=()=>r();i.src=src});
 karteVorb();
 window.hazir=document.fonts.ready;

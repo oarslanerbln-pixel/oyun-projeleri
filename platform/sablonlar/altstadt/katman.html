@@ -10,7 +10,8 @@ const W=1440,H=2560,c=document.getElementById('c'),x=c.getContext('2d');
 const V=window.VERI||{};
 const SAFE_T=256,SAFE_B=1997,MX=120;            // 9:16: oben 10 %, unten 22 % frei
 const OCKER='#E6B54A',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
-const SERIF=(s,it)=>`${it?'italic ':''}400 ${s}px 'Instrument Serif'`, SANS=(w,s)=>`${w} ${s}px Inter`;
+const TS={instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
+const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px Inter`;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const eo=t=>1-Math.pow(1-cl(t),3), eio=t=>(t=cl(t),t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2);
 const fenster=(t,t0,t1,ein=.5,aus=.4)=>cl((t-t0)/ein)*cl((t1-t)/aus);

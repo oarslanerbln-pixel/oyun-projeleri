@@ -10,7 +10,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
  p.on('pageerror',e=>{console.error('FEHLER',e.message);process.exitCode=1});
  await p.addInitScript(v=>{window.VERI=v},V);
  await p.goto('file://'+path.join(__dirname,'katman.html'));
- await p.evaluate(()=>Promise.all(['600 40px Fraunces',"400 40px 'DM Serif Display'",'400 40px Anton','500 40px Inter','800 40px Inter'].map(f=>document.fonts.load(f,'ÄÖÜäöüß„“–·→⌖'))));
+ await p.evaluate(()=>Promise.all(["400 40px 'Instrument Serif'","italic 400 40px 'Instrument Serif'",'500 40px Inter','700 40px Inter'].map(f=>document.fonts.load(f,'ÄÖÜäöüß„“–·→⌖'))));
  await p.evaluate(()=>window.hazir);const el=await p.$('#c');
  if(out==='kapak'){await p.evaluate(s=>window.ladeBild(s),'file://'+path.resolve(ts[0]));await p.evaluate(()=>kapak());await el.screenshot({path:ts[1]});await b.close();return}
  fs.mkdirSync(out,{recursive:true});

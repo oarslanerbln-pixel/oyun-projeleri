@@ -99,7 +99,7 @@ if(T==='zarif'){
   let yo=y-300;if(o.giebel){const n=o.giebel,g=86,sp=118,x0=W/2-(n-1)*sp/2;for(let i=0;i<n;i++){const s2=g*(i%2?.86:1);giebel(x0+i*sp,yo-34+(g-s2)*.3,s2,i===(n>>1)?OCKER:'rgba(255,255,255,.92)',3,cl((z-i*.12)/.7))}yo+=10}
   if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,o.giebel?yo+60:yo,40,z/.6,OCKER);ls(0)}
   const v=Math.round((o.von||0)+(o.bis-(o.von||0))*eio((z-.15)/(o.dauer||1.6)));
-  zeileMaske(deZahl(v)+(o.plus&&v===o.bis?'+':''),COR(o.gross||320),W/2,y,290,(z-.1)/.7);
+  zeileMaske((o.jahr?String(v):deZahl(v))+(o.plus&&v===o.bis?'+':''),COR(o.gross||320),W/2,y,290,(z-.1)/.7);
   haar(W/2,y+50,300,(z-.6)/.8,OCKER,3);
   if(o.alt)zeileMaske(o.alt,COR(92),W/2,y+170,90,(z-.85)/.7);
   if(o.unter){ls(8);zeileMaske(o.unter.toUpperCase(),MAN(600,36),W/2+4,y+250,44,(z-1.15)/.7);ls(0)}
@@ -283,6 +283,70 @@ if(T==='zarif'){
   if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,y-190,40,z/.6,OCKER);ls(0)}
   (o.zeilen||[]).forEach((l,i)=>zeileMaske(l,COR(o.gross||150),W/2,y+i*(o.gross||150)*1.02,140,(z-.12-i*.18)/.8,i===(o.zeilen.length-1)?OCKER:WEISS));
   haar(W/2,y+(o.zeilen.length-1)*(o.gross||150)*1.02+60,260,(z-.6)/.8,OCKER,3);x.restore()};
+
+ // ---------- gemeinsame Strich-Hilfe: Polylinie zeichnet sich ----------
+ function zug(pts,p,lw,col,zu){if(p<=0)return;x.save();x.strokeStyle=col;x.lineWidth=lw;x.lineCap=x.lineJoin='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;
+  x.setLineDash([3000,3000]);x.lineDashOffset=3000*(1-eio(cl(p)));x.beginPath();pts.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y));if(zu)x.closePath();x.stroke();x.restore()}
+ function etikett(txt,X,Y,q,col='rgba(255,255,255,.85)',fs=24,al='center'){if(q<=0)return;x.save();x.globalAlpha*=cl(q);x.font=MAN(700,fs);ls(5);x.fillStyle=col;x.textAlign=al;x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=10;x.fillText(txt,X,Y);ls(0);x.restore()}
+
+ // ---------- Kontrast: links Förderturm + Schlote (Ruhrgebiet), rechts Fachwerkgiebel (Altstadt) ----------
+ EXTRA.kontrast=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0,cy=o.y||SAFE_T+640,u=92,L=W/2-300,R=W/2+300;
+  x.save();x.globalAlpha=a;hofText(W/2,cy-120,800,620,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,cy-470,40,z/.6,OCKER);ls(0)}
+  const P=(dx,dy)=>[L+dx*u,cy+dy*u],gr='rgba(255,255,255,.78)';
+  zug([P(-2.4,0),P(2.4,0)],z/.6,2.5,'rgba(255,255,255,.5)');
+  zug([P(-.85,0),P(-.28,-3.1)],(z-.15)/.6,4,gr);zug([P(.85,0),P(.28,-3.1)],(z-.2)/.6,4,gr);
+  for(const k of[1,2]){const f=k/3.1,w=.85-(.85-.28)*f;zug([P(-w,-k),P(w,-k)],(z-.45-k*.08)/.4,2.5,gr);zug([P(-w,-k),P(w*(k===1?.66:.5),-k-1)],(z-.5-k*.08)/.4,2,gr)}
+  zug([P(.28,-3.0),P(1.55,0)],(z-.4)/.6,3.5,gr);zug([P(-.55,-3.1),P(.55,-3.1)],(z-.6)/.3,4,gr);
+  const rad=cl((z-.75)/.5);if(rad>0){x.save();x.strokeStyle=gr;x.lineWidth=3.5;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;const [WX,WY]=P(0,-3.5),rr=.42*u;x.beginPath();x.arc(WX,WY,rr,-Math.PI/2,-Math.PI/2+Math.PI*2*eio(rad));x.stroke();
+   x.translate(WX,WY);x.rotate(z*1.3);x.lineWidth=2;x.globalAlpha*=rad;for(let i=0;i<4;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(-rr,0);x.lineTo(rr,0);x.stroke()}x.restore()}
+  for(const [cx0,h,d] of[[-1.95,2.6,.3],[-1.45,2.1,.4],[2.05,1.7,.5]]){zug([P(cx0-.16,0),P(cx0-.09,-h),P(cx0+.09,-h),P(cx0+.16,0)],(z-d)/.7,3,gr);
+   const q=cl((z-d-.7)/.6);if(q>0)for(let i=0;i<5;i++){const ph=((z*.35+i/5)%1);const [SX,SY]=P(cx0+ph*.9,-h-.2-ph*1.4);x.save();x.globalAlpha*=q*(1-ph)*.45;x.fillStyle='#fff';x.beginPath();x.arc(SX,SY,u*(.14+ph*.3),0,7);x.fill();x.restore()}}
+  zug([[R-2.4*u,cy],[R+2.4*u,cy]],z/.6,2.5,'rgba(255,255,255,.5)');
+  [[-1.55,.9,WEISS,.35],[0,1.15,OCKER,.5],[1.55,.9,WEISS,.65]].forEach(([dx,s,f,d])=>{const S=s*u*2.6;giebel(R+dx*u,cy-S*.23,S,f,3.5,cl((z-d)/1.1))});
+  const m=cl((z-1.3)/.6);if(m>0){x.save();x.fillStyle='rgba(230,181,74,.9)';const hh=4.1*u*eio(m);x.fillRect(W/2-1.5,cy-hh+.3*u,3,hh);x.restore()}
+  etikett(o.links||'RUHRGEBIET',L,cy+62,(z-1.1)/.5);etikett(o.rechts||'ALTSTADT',R,cy+62,(z-1.25)/.5,OCKER);
+  if(o.alt)zeileMaske(o.alt,COR(o.gross||110),W/2,cy+230,100,(z-1.6)/.8);
+  x.restore()};
+
+ // ---------- Bügeleisen: spitzer Grundriss des Hauses wird zur Sohle eines alten Kohlebügeleisens ----------
+ EXTRA.buegeleisen=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+560,S=o.s||270;
+  const m=eio((t-(o.morph||o.t0+1.6))/1.1);
+  x.save();x.globalAlpha=a;hofText(cx,cy+40,780,640,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S-130,40,z/.6,OCKER);ls(0)}
+  // Grundriss (Draufsicht): stumpfes Heck links, Spitze rechts
+  const G=[[-1.15,-.5],[.55,-.5],[1.25,0],[.55,.5],[-1.15,.5]],B=[[-1.15,.18],[.35,.18],[1.25,.48],[.35,.5],[-1.15,.5]];
+  const pts=G.map((g,i)=>[cx+(g[0]+(B[i][0]-g[0])*m)*S,cy+(g[1]+(B[i][1]-g[1])*m)*S]);
+  zug(pts,z/1.0,5,OCKER,true);
+  // Fachwerk-Raster im Grundriss, blendet beim Morph aus
+  const fq=cl((z-.5)/.6)*(1-m);if(fq>0){x.save();x.globalAlpha*=fq;x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;for(let k=1;k<5;k++){const X=cx+(-1.15+k*.34)*S;const hy=X>cx+.55*S?(1.25*S-(X-cx))/(.7*S)*.5*S:.5*S;x.beginPath();x.moveTo(X,cy-hy);x.lineTo(X,cy+hy);x.stroke()}x.restore()}
+  // Bügeleisen-Körper + Griff zeichnen sich nach dem Morph
+  const kq=(t-(o.morph||o.t0+1.6)-.7)/.9;
+  zug([[cx-1.05*S,cy+.18*S],[cx-1.0*S,cy-.2*S],[cx-.2*S,cy-.3*S],[cx+.55*S,cy-.05*S],[cx+1.1*S,cy+.43*S]],kq,4,WEISS);
+  zug([[cx-.75*S,cy-.24*S],[cx-.7*S,cy-.78*S],[cx+.3*S,cy-.78*S],[cx+.42*S,cy-.15*S]],kq-.4,4,WEISS);
+  etikett(o.l1||'GRUNDRISS',cx,cy+S*.5+70,cl((z-.6)/.4)*(1-m));etikett(o.l2||'BÜGELEISEN',cx,cy+S*.5+70,cl(kq-.2),OCKER);
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+S*.5+200,100,(t-(o.tz||o.t0+1))/.8);
+  x.restore()};
+
+ // ---------- Ruhrkarte: Nachbarstädte im Krieg zerstört, Hattingens Kern bleibt erhalten ----------
+ EXTRA.ruhrkarte=function(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0,cy=o.y||SAFE_T+600,cx=W/2;
+  const [lo0,la0]=o.mitte||[7.17,51.40],k=o.mass||900,cs=Math.cos(la0*Math.PI/180);const P=([lo,la])=>[cx+(lo-lo0)*k*cs,cy-(la-la0)*k];
+  x.save();x.globalAlpha=a;hofText(cx,cy,860,760,.92);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-400,40,z/.6,OCKER);ls(0)}
+  if(o.fluss)zug(o.fluss.map(P),z/1.4,3,'rgba(140,190,230,.75)');
+  if(o.flussname)etikett(o.flussname,...P(o.flussname_pos),(z-1)/.5,'rgba(160,205,240,.85)',20);
+  const zer=o.zerstoert||o.t0+2.2,erh=o.erhalten||o.t0+3.6;
+  (o.staedte||[]).forEach(([n,lo,la],i)=>{const [X,Y]=P([lo,la]);const q=cl((z-.3-i*.08)/.4);if(q<=0)return;const r=cl((t-zer-i*.12)/.5);
+   x.save();x.globalAlpha*=q;x.fillStyle=r>0?`rgb(${255-55*r},${255-140*r},${255-160*r})`:'#fff';x.beginPath();x.arc(X,Y,9,0,7);x.fill();
+   if(r>0){x.strokeStyle='rgba(200,85,61,.9)';x.lineWidth=3;const s=20*eo(r);x.beginPath();x.moveTo(X-s,Y-s);x.lineTo(X+s,Y+s);x.moveTo(X+s,Y-s);x.lineTo(X-s,Y+s);x.stroke();
+    for(let j=0;j<3;j++){const ph=(z*.6+j/3)%1;x.globalAlpha=q*r*(1-ph)*.35;x.fillStyle='rgba(200,85,61,1)';x.beginPath();x.arc(X,Y,14+ph*36,0,7);x.fill()}}
+   x.restore();etikett(n.toUpperCase(),X,Y-26,q,'rgba(255,255,255,.8)',20)});
+  const [HX,HY]=P(o.ort||[7.17,51.40]);const hq=cl((z-.2)/.5);if(hq>0){x.save();x.globalAlpha*=hq;x.fillStyle=OCKER;x.beginPath();x.arc(HX,HY,12,0,7);x.fill();
+   const e=cl((t-erh)/.7);if(e>0){x.strokeStyle=OCKER;x.lineWidth=3;x.beginPath();x.arc(HX,HY,22+26*eo(e),0,7);x.stroke();x.globalAlpha*=.4+.3*Math.sin(z*4);x.beginPath();x.arc(HX,HY,58+10*Math.sin(z*3),0,7);x.stroke()}
+   x.restore();etikett((o.ortname||V.stadt).toUpperCase(),HX,HY+50,hq,OCKER,24)}
+  etikett(o.l_zer||'ZERSTÖRT',cx-250,cy+330,cl((t-zer-.4)/.5),'rgba(232,120,95,.95)',24);etikett(o.l_erh||'ERHALTEN',cx+250,cy+330,cl((t-erh)/.5),OCKER,24);
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||96),cx,cy+450,96,(t-(o.tz||erh+.2))/.8);
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);

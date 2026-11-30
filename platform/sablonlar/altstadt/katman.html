@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fontlar/fontlar.css">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1440" height="2560"></canvas>
+<script>
+// Deutsche Altstädte: Serien-Overlay. draw(t) zeichnet das transparente Overlay zum Zeitpunkt t (Sekunden),
+// kapak() das Titelbild. Daten: window.VERI (veri.json), Bildpfade relativ zu window.VERI_KOK.
+// Stile: A Chronik (Papier + Fachwerkrot), B Siegel (Wertherblau + Ocker), C Fachwerk (fett, plakativ).
+const W=1440,H=2560,c=document.getElementById('c'),x=c.getContext('2d');
+const V=window.VERI||{},ST=(V.stil||'B');
+const SAFE_T=256,SAFE_B=1997,MX=120;           // 9:16 sicherer Bereich: oben 10 %, unten 22 %
+const S={
+ A:{ad:'Chronik',serif:"600 {s}px Fraunces",ink:'#221B16',papier:'#F4ECDF',akz:'#9C2F24',hell:'#FFFFFF',sub:'box'},
+ B:{ad:'Siegel',serif:"400 {s}px 'DM Serif Display'",ink:'#14304F',papier:'#F7F2E8',akz:'#E8AE3C',hell:'#FFFFFF',sub:'schatten'},
+ C:{ad:'Fachwerk',serif:"400 {s}px Anton",ink:'#16120F',papier:'#FFFFFF',akz:'#F2B632',rot:'#C93A2A',hell:'#FFFFFF',sub:'karaoke'}
+}[ST];
+const F=(spec,s)=>spec.replace('{s}',s);
+const I=(w,s)=>`${w} ${s}px Inter`;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3), eio=t=>(t=cl(t),t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2);
+function fenster(t,t0,t1,ein=.45,aus=.35){return cl((t-t0)/ein)*cl((t1-t)/aus)}
+function sp(txt,ls){x.letterSpacing=ls+'px';return txt}
+function breite(txt){return x.measureText(txt).width}
+function rrect(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function schatten(b=28,a=.45,oy=6){x.shadowColor=`rgba(0,0,0,${a})`;x.shadowBlur=b;x.shadowOffsetY=oy}
+function keinSchatten(){x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
+
+// ---- Serien-Logo: Fachwerkgiebel (eigene Zeichnung, kein Font) ----
+function giebel(cx,cy,s,farbe,lw,prog=1){
+ x.save();x.translate(cx,cy);x.strokeStyle=farbe;x.lineWidth=lw;x.lineJoin='round';x.lineCap='round';
+ const w=s*.78,h=s*.5,dach=s*.42,top=-h/2-dach*.55;
+ const linien=[[-w/2,-h/2+s*.02,0,top],[0,top,w/2,-h/2+s*.02],          // Dach
+  [-w/2+s*.06,-h/2+s*.02,-w/2+s*.06,h/2],[w/2-s*.06,-h/2+s*.02,w/2-s*.06,h/2],[-w/2+s*.06,h/2,w/2-s*.06,h/2], // Wände
+  [-w/2+s*.06,-h/2+s*.02,w/2-s*.06,-h/2+s*.02],[-w/2+s*.06,0,w/2-s*.06,0],[0,-h/2+s*.02,0,h/2],          // Balken
+  [-w/2+s*.06,0,0,h/2],[0,0,-w/2+s*.06,h/2],                                  // Andreaskreuz
+  [0,top+dach*.32,0,-h/2+s*.02]];
+ const n=linien.length;
+ linien.forEach((l,i)=>{const p=cl(prog*n-i);if(p<=0)return;x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[0]+(l[2]-l[0])*p,l[1]+(l[3]-l[1])*p);x.stroke()});
+ // Fenster rechts unten
+ const fp=cl(prog*n-n+1);if(fp>0){x.globalAlpha*=fp;x.fillStyle=farbe;const f=s*.1;x.fillRect(w/4-f/2-s*.03,h/4-f/2,f,f);x.fillRect(w/4+f/2-s*.01,h/4-f/2,f,f)}
+ x.restore();
+}
+
+// ---- Untertitel ----
+function zeilen(txt,maxw){const ws=txt.split(' ');const L=[];let z='';for(const w of ws){const p=z?z+' '+w:w;if(breite(p)>maxw&&z){L.push(z);z=w}else z=p}if(z)L.push(z);return L}
+const VURGU=new Set((V.vurgu||[]).flatMap(v=>v.split(' ')));
+const istVurgu=w=>VURGU.has(w.replace(/[.,:;!?„“–]/g,''));
+function wortZeiten(a,b,ws){const g=ws.map(w=>w.length+2),sum=g.reduce((p,q)=>p+q,0);let acc=a;return ws.map((w,i)=>{const s=acc;acc+=(b-a)*g[i]/sum;return[s,acc]})}
+function untertitel(t){
+ const seg=(V.altyazi||[]).find(s=>t>=s[0]&&t<s[1]+.12);if(!seg)return;
+ const al=cl((t-seg[0])/.12)*cl((seg[1]+.12-t)/.12);if(al<=0)return;
+ const fs=ST==='C'?84:76,lh=fs*1.32,maxw=W-2*MX-60;
+ x.font=I(ST==='C'?800:ST==='B'?700:600,fs);sp('',ST==='C'?0:.2);
+ const L=zeilen(seg[2],maxw);const basis=SAFE_B-40;const y0=basis-(L.length-1)*lh;
+ x.save();x.globalAlpha=al;x.textAlign='left';x.textBaseline='alphabetic';
+ if(S.sub==='box'){
+  L.forEach((z,i)=>{const w=breite(z),y=y0+i*lh;schatten(18,.22,4);x.fillStyle=S.papier;rrect(W/2-w/2-26,y-fs*.95,w+52,fs*1.3,10);x.fill();keinSchatten();x.fillStyle=S.ink;x.fillText(z,W/2-w/2,y)});
+ } else {
+  const ws=seg[2].split(' '),zt=wortZeiten(seg[0],seg[1],ws);let k=0;
+  L.forEach((z,i)=>{const y=y0+i*lh;const zw=z.split(' ');let X=W/2-breite(z)/2;
+   zw.forEach(w=>{const [s0]=zt[k];const aktiv=ST==='C'&&t>=s0&&(k+1>=zt.length||t<zt[k+1][0]);const gesehen=t>=s0;
+    const ww=breite(w);x.lineJoin='round';
+    if(ST==='C'){x.globalAlpha=al*(gesehen?1:.55);x.lineWidth=12;x.strokeStyle='rgba(10,8,6,.85)';x.strokeText(w,X,y);x.fillStyle=aktiv?S.akz:S.hell;x.fillText(w,X,y)}
+    else{schatten(14,.75,3);x.lineWidth=9;x.strokeStyle='rgba(8,14,24,.8)';x.strokeText(w,X,y);keinSchatten();x.fillStyle=istVurgu(w)?S.akz:S.hell;x.fillText(w,X,y)}
+    x.globalAlpha=al;X+=ww+breite(' ');k++});
+  });
+ }
+ x.restore();
+}
+
+// ---- Jahr / Hook-Zahl ----
+function jahr(o,t){const a=fenster(t,o.t0,o.t1,.35,.3);if(a<=0)return;const p=eo((t-o.t0)/.6);
+ x.save();x.globalAlpha=a;x.textAlign='center';const y=SAFE_T+300+(1-p)*40;
+ if(ST==='A'){x.font=F(S.serif,230);schatten(30,.35,8);x.fillStyle=S.papier;x.fillText(o.metin,W/2,y);keinSchatten();x.font=I(700,46);sp('',8);x.fillStyle=S.papier;schatten(16,.6,3);x.fillText(o.alt.toUpperCase(),W/2,y+90)}
+ else if(ST==='B'){x.font=F(S.serif,250);schatten(34,.5,8);x.fillStyle=S.hell;x.fillText(o.metin,W/2,y);keinSchatten();x.fillStyle=S.akz;x.fillRect(W/2-150*p,y+42,300*p,8);x.font=I(700,46);sp('',8);schatten(16,.6,3);x.fillStyle=S.hell;x.fillText(o.alt.toUpperCase(),W/2,y+122)}
+ else{x.font=F(S.serif,300);x.lineWidth=16;x.lineJoin='round';x.strokeStyle='rgba(10,8,6,.85)';x.strokeText(o.metin,W/2,y);x.fillStyle=S.akz;x.fillText(o.metin,W/2,y);
+  x.font=F(S.serif,64);sp('',4);const tw=breite(o.alt.toUpperCase());x.fillStyle=S.rot;x.fillRect(W/2-tw/2-28,y+40,tw+56,92);x.fillStyle=S.hell;x.fillText(o.alt.toUpperCase(),W/2,y+108)}
+ x.restore();sp('',0)}
+
+// ---- Serientitel (Lockup) ----
+function lockup(t,t0,t1,cy,fest){
+ const a=fest?1:fenster(t,t0,t1,.5,.4);if(a<=0)return;const p=fest?1:eo((t-t0)/.9),pl=fest?1:cl((t-t0)/1.1);
+ const stadt=V.stadt||'',teil=V.teil||1,reg=V.region||'';
+ x.save();x.globalAlpha=a;x.textAlign='center';
+ if(ST==='A'){
+  x.font=F(S.serif,190);const sw=breite(stadt);const bw=Math.max(sw+160,860),bh=520,bx=W/2-bw/2,by=cy-bh/2+(1-p)*50;
+  schatten(40,.28,10);x.fillStyle=S.papier;rrect(bx,by,bw,bh,14);x.fill();keinSchatten();
+  x.strokeStyle=S.akz;x.lineWidth=3;rrect(bx+18,by+18,bw-36,bh-36,8);x.stroke();
+  giebel(W/2,by+112,120,S.akz,7,pl);
+  x.font=I(700,38);sp('',10);x.fillStyle=S.akz;x.fillText('DEUTSCHE ALTSTÄDTE',W/2+5,by+222);sp('',0);
+  x.font=F(S.serif,190);x.fillStyle=S.ink;x.save();x.beginPath();x.rect(bx,by+230,bw*eo((t-t0-.25)/.8)||bw,250);if(!fest)x.clip();x.fillText(stadt,W/2,by+400);x.restore();
+  x.font=I(600,40);sp('',3);x.fillStyle=S.ink;x.globalAlpha=a*.8;x.fillText(`Teil ${teil}  ·  ${reg}`,W/2,by+468);
+ } else if(ST==='B'){
+  const r=130,sy=cy-190+(1-p)*30;
+  x.save();x.translate(W/2,sy);x.rotate((1-p)*-.6);schatten(24,.35,4);x.fillStyle=S.ink;x.beginPath();x.arc(0,0,r,0,7);x.fill();keinSchatten();
+  x.strokeStyle=S.akz;x.lineWidth=4;x.beginPath();x.arc(0,0,r-14,0,7);x.stroke();x.beginPath();x.arc(0,0,r-62,0,7);x.lineWidth=2;x.stroke();
+  x.font=I(700,25);x.fillStyle=S.akz;const ring='DEUTSCHE ALTSTÄDTE · DEUTSCHE ALTSTÄDTE · ';const n=ring.length;
+  for(let i=0;i<n;i++){x.save();x.rotate(i/n*Math.PI*2);x.fillText(ring[i],0,-r+44);x.restore()}
+  x.restore();giebel(W/2,sy+8,82,S.akz,5,pl);
+  x.font=F(S.serif,210);schatten(30,.5,6);x.fillStyle=S.hell;x.fillText(stadt,W/2,sy+r+200);keinSchatten();
+  const lw=breite(stadt)*.5*eo((t-t0-.3)/.7||1);x.fillStyle=S.akz;x.fillRect(W/2-(fest?breite(stadt)*.25:lw/2),sy+r+238,fest?breite(stadt)*.5:lw,7);
+  x.font=I(700,40);sp('',8);schatten(14,.6,3);x.fillStyle=S.hell;x.fillText(`TEIL ${teil}  ·  ${reg.toUpperCase()}`,W/2+4,sy+r+312);
+ } else {
+  const y=cy+(1-p)*40;x.font=F(S.serif,260);const sw=breite(stadt.toUpperCase());
+  // Dachlinie über dem Wort (Lettering): Giebel spannt das ganze Wort
+  x.strokeStyle=S.hell;x.lineWidth=14;x.lineCap='round';x.lineJoin='round';const d=pl;
+  const l=W/2-sw/2-30,rr=W/2+sw/2+30,top=y-330,base=y-250;
+  x.beginPath();x.moveTo(l,base);x.lineTo(l+(W/2-l)*cl(d*2),base+(top-base)*cl(d*2));if(d>.5){x.lineTo(W/2+(rr-W/2)*cl(d*2-1),top+(base-top)*cl(d*2-1))}schatten(10,.6,3);x.stroke();
+  keinSchatten();giebel(W/2,top+58,70,S.akz,6,pl);
+  x.lineWidth=18;x.strokeStyle='rgba(10,8,6,.85)';x.strokeText(stadt.toUpperCase(),W/2,y);x.fillStyle=S.hell;x.fillText(stadt.toUpperCase(),W/2,y);
+  x.font=F(S.serif,62);sp('',6);const lab=`DEUTSCHE ALTSTÄDTE · TEIL ${teil}`;const lw=breite(lab);x.fillStyle=S.rot;x.fillRect(W/2-lw/2-30,y+34,lw+60,96);x.fillStyle=S.hell;x.fillText(lab,W/2+3,y+106);
+ }
+ x.restore();sp('',0);keinSchatten();
+}
+
+// ---- Faktenkarte / Ort ----
+function fakt(o,t,ort){const a=fenster(t,o.t0,o.t1,.4,.35);if(a<=0)return;const p=eo((t-o.t0)/.6);
+ const y=o.y||1330,xL=MX;x.save();x.globalAlpha=a;x.textAlign='left';
+ const ust=ort?'📍':o.ust,met=o.metin;
+ if(ST==='A'){x.font=F(S.serif,76);const w=Math.max(breite(met),300)+80;const X=xL-(1-p)*40;
+  schatten(26,.25,6);x.fillStyle=S.papier;rrect(X,y,w,ort?120:178,10);x.fill();keinSchatten();x.fillStyle=S.akz;x.fillRect(X,y,10,ort?120:178);
+  if(!ort){x.font=I(700,32);sp('',5);x.fillStyle=S.akz;x.fillText(o.ust.toUpperCase(),X+40,y+56);sp('',0)}
+  x.font=F(S.serif,ort?58:76);x.fillStyle=S.ink;x.fillText((ort?'⌖  ':'')+met,X+40,ort?y+80:y+142);}
+ else if(ST==='B'){const X=xL-(1-p)*40;x.font=F(S.serif,ort?66:86);const pw=breite(met)+(ort?150:90);
+  x.fillStyle='rgba(20,48,79,.86)';rrect(X-36,y-(ort?8:20),pw,ort?132:200,16);x.fill();
+  if(!ort){x.font=I(700,34);sp('',6);x.fillStyle=S.akz;schatten(12,.6,2);x.fillText(o.ust.toUpperCase(),X,y+40);sp('',0)}
+  x.font=F(S.serif,ort?66:86);schatten(22,.6,4);x.fillStyle=S.hell;x.fillText(met,X,ort?y+70:y+130);keinSchatten();
+  x.fillStyle=S.akz;x.fillRect(X,ort?y+96:y+156,140*p,6);if(ort){giebel(X+breite(met)+70,y+44,62,S.akz,4,1)}}
+ else {const X=xL-(1-p)*40;x.font=F(S.serif,ort?62:84);sp('',2);const w=breite(met.toUpperCase());
+  if(!ort){x.font=F(S.serif,40);sp('',4);const uw=breite(o.ust.toUpperCase());x.fillStyle=S.rot;x.fillRect(X,y,uw+40,62);x.fillStyle=S.hell;x.fillText(o.ust.toUpperCase(),X+20,y+48)}
+  x.font=F(S.serif,ort?62:84);sp('',2);const yy=ort?y:y+72;x.fillStyle=S.ink;x.fillRect(X,yy,w+48,ort?92:114);x.fillStyle=ort?S.hell:S.akz;x.fillText(met.toUpperCase(),X+24,yy+(ort?74:94))}
+ x.restore();sp('',0);keinSchatten()}
+
+// ---- Endkarte ----
+function ende(t){const e=V.ende;if(!e||t<e.t0)return;const p=eo((t-e.t0)/.8),a=cl((t-e.t0)/.4);const cy=SAFE_T+520;
+ x.save();x.globalAlpha=a;x.textAlign='center';
+ const teil=V.teil||1;
+ if(ST==='A'){const bw=900,bh=440,bx=W/2-bw/2,by=cy-bh/2+(1-p)*40;schatten(40,.28,10);x.fillStyle=S.papier;rrect(bx,by,bw,bh,14);x.fill();keinSchatten();
+  x.strokeStyle=S.akz;x.lineWidth=3;rrect(bx+18,by+18,bw-36,bh-36,8);x.stroke();giebel(W/2,by+110,110,S.akz,6,p);
+  x.font=I(700,36);sp('',10);x.fillStyle=S.akz;x.fillText('DEUTSCHE ALTSTÄDTE',W/2+5,by+212);sp('',0);x.font=F(S.serif,110);x.fillStyle=S.ink;x.fillText(e.zeile,W/2,by+330);
+  const cw=300;x.fillStyle=S.akz;rrect(W/2-cw/2,by+bh-14-40,cw,84,42);x.fill();x.font=I(700,40);x.fillStyle=S.papier;x.fillText(e.cta+'  →',W/2,by+bh-14+16);}
+ else if(ST==='B'){x.fillStyle='rgba(20,48,79,.86)';rrect(W/2-430,cy-250+(1-p)*30,860,580,22);x.fill();giebel(W/2,cy-150,110,S.akz,6,p);x.font=I(700,38);sp('',10);schatten(14,.6,3);x.fillStyle=S.akz;x.fillText('DEUTSCHE ALTSTÄDTE',W/2+5,cy-40);sp('',0);
+  x.font=F(S.serif,150);schatten(30,.5,6);x.fillStyle=S.hell;x.fillText(e.zeile,W/2,cy+120);keinSchatten();
+  const cw=320;x.fillStyle=S.akz;rrect(W/2-cw/2,cy+190,cw,92,46);x.fill();x.font=I(800,42);x.fillStyle=S.ink;x.fillText(e.cta+'  →',W/2,cy+251);}
+ else {x.font=F(S.serif,200);const z=e.zeile.toUpperCase();x.lineWidth=18;x.lineJoin='round';x.strokeStyle='rgba(10,8,6,.85)';x.strokeText(z,W/2,cy+60);x.fillStyle=S.akz;x.fillText(z,W/2,cy+60);
+  giebel(W/2,cy-170,90,S.hell,7,p);
+  x.font=F(S.serif,58);sp('',6);const lab='DEUTSCHE ALTSTÄDTE';const lw=breite(lab);x.fillStyle=S.rot;x.fillRect(W/2-lw/2-30,cy+100,lw+60,90);x.fillStyle=S.hell;x.fillText(lab,W/2+3,cy+168);sp('',0);
+  const cw=340;x.fillStyle=S.hell;x.fillRect(W/2-cw/2,cy+230,cw,96);x.font=F(S.serif,60);sp('',3);x.fillStyle=S.ink;x.fillText(e.cta.toUpperCase()+' →',W/2,cy+300);}
+ x.restore();sp('',0);keinSchatten()}
+
+function draw(t){x.clearRect(0,0,W,H);
+ for(const o of V.ogeler||[]){if(o.tip==='jahr')jahr(o,t);else if(o.tip==='titel')lockup(t,o.t0,o.t1,o.y||SAFE_T+520,false);else if(o.tip==='fakt')fakt(o,t,false);else if(o.tip==='ort')fakt(o,t,true)}
+ ende(t);untertitel(t)}
+
+// ---- Titelbild (Cover): Hintergrundbild + Lockup + Hook-Zeile ----
+let BILD=null;
+function kapak(){x.clearRect(0,0,W,H);if(BILD){x.drawImage(BILD,0,0,W,H)}
+ const k=V.kapak||{};
+ // ruhige, einfarbige Abdunklung oben (keine Verlaufsbänder)
+ if(ST!=='A'){x.fillStyle='rgba(8,12,20,.18)';x.fillRect(0,0,W,H)}
+ lockup(0,0,1,k.y||1500,true);
+ if(k.zeile){x.save();x.textAlign='center';const y=(k.y||1500)+(ST==='A'?420:ST==='B'?520:300);
+  if(ST==='A'){x.font=I(700,60);const L=zeilen(k.zeile,1000);L.forEach((z,i)=>{const w=breite(z);x.fillStyle=S.akz;rrect(W/2-w/2-28,y+i*92-58,w+56,80,8);x.fill();x.fillStyle=S.papier;x.fillText(z,W/2,y+i*92)})}
+  else if(ST==='B'){x.font=I(800,68);const L=zeilen(k.zeile,1100);schatten(18,.7,4);L.forEach((z,i)=>{x.fillStyle=S.hell;x.fillText(z,W/2,y+i*90)})}
+  else{x.font=F(S.serif,96);const L=zeilen(k.zeile.toUpperCase(),1150);L.forEach((z,i)=>{x.lineWidth=14;x.lineJoin='round';x.strokeStyle='rgba(10,8,6,.85)';x.strokeText(z,W/2,y+i*110);x.fillStyle=S.akz;x.fillText(z,W/2,y+i*110)})}
+  x.restore();keinSchatten()}
+}
+window.ladeBild=src=>new Promise(r=>{const i=new Image();i.onload=()=>{BILD=i;r()};i.onerror=()=>r();i.src=src});
+window.hazir=document.fonts.ready;
+</script></body></html>

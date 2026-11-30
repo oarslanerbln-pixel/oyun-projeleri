@@ -1,0 +1,184 @@
+"""Deutsche Altstädte: Serienmusik, komplett im Code erzeugt (keine Bibliothek, keine Lizenzfrage).
+
+    python3 muzik.py ornek <klavier|streicher> <sekunden> <aus.wav>
+    python3 muzik.py miks <stimme.wav> <klavier|streicher> <aus.wav> [--unter 16] [--pause 5]
+
+Zwei Themen auf derselben Harmonie (F-Dur, F – Am – Dm – B, 72 bpm), damit jede Folge gleich klingt:
+  klavier    ruhiges Klavier: Bass auf Takt 1, gebrochene Akkorde, sparsame Melodie
+  streicher  weiche Streicherfläche + leise Celesta-Töne
+
+`miks` legt die Musik unter die Originalstimme: Die Stimme bleibt Sample für Sample unverändert (kein EQ,
+kein Kompressor, keine Lautstärkeänderung). Die Musik sitzt beim Sprechen `--unter` dB (Standard 16) unter
+dem Sprechpegel, in Sprechpausen hebt sie sich um `--pause` dB, mit Vorlauf, damit sie vor dem ersten Wort
+schon unten ist. Würde die Summe übersteuern, wird nur die Musik leiser.
+Benötigt: numpy, soundfile.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+import numpy as np
+import soundfile as sf
+
+SR = 48000
+BPM = 72
+TAKT = 4 * 60 / BPM
+# F-Dur: F – Am – Dm – B (MIDI-Noten: Bass, Akkordtöne)
+AKKORDE = [(41, [65, 69, 72]), (45, [64, 69, 72]), (38, [62, 65, 69]), (46, [62, 65, 70])]
+MELODIE = [(0, 77, 2), (2, 76, 2), (4, 74, 3), (8, 72, 2), (10, 74, 1), (11, 72, 1), (12, 70, 4)]  # (Viertel, Note, Dauer)
+
+
+def hz(m: float) -> float:
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def klavierton(m: int, dauer: float, vel: float) -> np.ndarray:
+    n = int(SR * (dauer + 1.8))
+    t = np.arange(n) / SR
+    f = hz(m)
+    y = np.zeros(n)
+    for k in range(1, 9):
+        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 9000:
+            break
+        y += (1 / k ** 1.4) * np.exp(-t * (0.7 + 0.45 * k + f / 900)) * np.sin(2 * np.pi * fk * t + k)
+    y *= np.minimum(1, t / 0.006)
+    ende = int(SR * dauer)
+    y[ende:] *= np.exp(-np.arange(n - ende) / SR / 0.35)
+    return y * vel
+
+
+def streicherton(m: int, dauer: float, vel: float, rng: np.random.Generator) -> np.ndarray:
+    n = int(SR * (dauer + 1.6))
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for v in range(4):
+        f = hz(m) * (1 + (v - 1.5) * 0.0025)
+        vib = 0.0025 * np.sin(2 * np.pi * (4.6 + v * 0.3) * t + rng.uniform(0, 6))
+        ph = 2 * np.pi * np.cumsum(f * (1 + vib)) / SR
+        for k in range(1, 10):
+            if f * k > 7000:
+                break
+            y += (1 / k ** 1.8) * np.sin(k * ph + rng.uniform(0, 6))
+    hull = np.minimum(1, t / 1.1) * np.where(t < dauer, 1, np.exp(-(t - dauer) / 0.6))
+    return y * hull * vel / 4
+
+
+def _hall(x: np.ndarray, laenge: float = 2.4, nass: float = 0.22, tohum: int = 3) -> np.ndarray:
+    rng = np.random.default_rng(tohum)
+    n = int(SR * laenge)
+    ir = rng.standard_normal(n) * np.exp(-np.arange(n) / SR / (laenge / 6.5))
+    ir = np.convolve(ir, np.ones(24) / 24, "same")  # dunkler Hall, kein Zischen
+    ir /= np.sqrt(np.sum(ir ** 2))
+    L = len(x) + n
+    nfft = 1 << (L - 1).bit_length()
+    nass_sig = np.fft.irfft(np.fft.rfft(x, nfft) * np.fft.rfft(ir, nfft), nfft)[:len(x)]
+    return (1 - nass) * x + nass * nass_sig
+
+
+def _lege(ziel: np.ndarray, sig: np.ndarray, t: float, pan: float = 0.0) -> None:
+    i = int(t * SR)
+    if i >= len(ziel):
+        return
+    s = sig[: len(ziel) - i]
+    ziel[i:i + len(s), 0] += s * (1 - pan) ** 0.5
+    ziel[i:i + len(s), 1] += s * (1 + pan) ** 0.5
+
+
+def thema(name: str, sekunden: float, tohum: int = 7) -> np.ndarray:
+    rng = np.random.default_rng(tohum)
+    n = int(SR * (sekunden + 2.5))
+    m = np.zeros((n, 2))
+    viertel = 60 / BPM
+    takte = int(np.ceil(sekunden / TAKT)) + 1
+    for b in range(takte):
+        t0 = b * TAKT
+        bass, akk = AKKORDE[b % 4]
+        if name == "klavier":
+            _lege(m, klavierton(bass, TAKT * .9, .55), t0, -.2)
+            _lege(m, klavierton(bass + 12, TAKT * .9, .25), t0 + viertel * 2, -.15)
+            folge = [akk[0], akk[1], akk[2], akk[1]]
+            for i, note in enumerate(folge):
+                _lege(m, klavierton(note, viertel * 1.6, .22 + .04 * rng.random()), t0 + i * viertel + rng.uniform(0, .015), .2)
+        else:
+            _lege(m, streicherton(bass, TAKT, .55, rng), t0, -.25)
+            for j, note in enumerate(akk):
+                _lege(m, streicherton(note, TAKT, .30, rng), t0 + .02 * j, (j - 1) * .45)
+            if b % 2 == 1:
+                _lege(m, klavierton(akk[2] + 12, viertel * 2, .12), t0 + viertel * 1.5, .35)
+        if b >= 4 and (b // 4) % 2 == 1:  # Melodie jede zweite Phrase, damit es nicht ermüdet
+            for q, note, d in MELODIE:
+                if q // 4 == b % 4:
+                    if name == "klavier":
+                        _lege(m, klavierton(note, d * viertel, .30), t0 + (q % 4) * viertel, .1)
+                    else:
+                        _lege(m, streicherton(note, d * viertel, .16, rng), t0 + (q % 4) * viertel, .1)
+    for k in range(2):
+        m[:, k] = _hall(m[:, k], nass=.26 if name == "klavier" else .3, tohum=3 + k)
+    m = m[: int(SR * sekunden)]
+    ein, aus = int(SR * 1.2), int(SR * 2.0)
+    m[:ein] *= np.linspace(0, 1, ein)[:, None]
+    m[-aus:] *= np.linspace(1, 0, aus)[:, None] ** 1.5
+    return m / (np.max(np.abs(m)) + 1e-9) * 0.5
+
+
+def _db(x: float) -> float:
+    return 20 * np.log10(x + 1e-12)
+
+
+def sprech_huelle(st: np.ndarray, sr: int, esik_db: float = -40.0) -> np.ndarray:
+    """0..1 pro Sample: 1 = es wird gesprochen (mit Vorlauf 0,12 s, Halten 0,35 s, weichen Flanken)."""
+    mono = st.mean(axis=1) if st.ndim > 1 else st
+    h = int(sr * 0.02)
+    rms = np.sqrt(np.convolve(mono ** 2, np.ones(h) / h, "same"))
+    an = (20 * np.log10(rms + 1e-9) > esik_db).astype(float)
+    halt, vor = int(sr * .35), int(sr * .12)
+    k = np.convolve(an, np.ones(halt + vor), "full")[vor: vor + len(an)] > 0
+    g = k.astype(float)
+    w = int(sr * .18)
+    return np.clip(np.convolve(g, np.ones(w) / w, "same"), 0, 1)
+
+
+def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float = 5.0) -> dict:
+    st, sr = sf.read(stimme_wav, dtype="float64", always_2d=True)
+    if st.shape[1] == 1:
+        st = np.repeat(st, 2, axis=1)
+    global SR
+    SR = sr
+    mu = thema(name, len(st) / sr + 0.01)[: len(st)]
+    huelle = sprech_huelle(st, sr)
+    sprech = huelle > .5
+    v_rms = np.sqrt(np.mean(st[sprech] ** 2))
+    m_rms = np.sqrt(np.mean(mu ** 2))
+    ziel = v_rms * 10 ** (-unter / 20)
+    gain = ziel / m_rms * (huelle + (1 - huelle) * 10 ** (pause / 20))
+    mu = mu * gain[:, None]
+    summe = st + mu
+    spitze = np.max(np.abs(summe))
+    if spitze > 0.95:  # nur die Musik zurücknehmen, nie die Stimme
+        f = max(0.0, (0.95 - np.max(np.abs(st))) / (np.max(np.abs(mu)) + 1e-9))
+        mu *= min(1.0, f)
+        summe = st + mu
+    sf.write(aus, summe, sr, subtype="PCM_24")
+    return {"stimme_rms_db": round(_db(v_rms), 1), "musik_unter_stimme_db": round(_db(v_rms) - _db(np.sqrt(np.mean(mu[sprech] ** 2))), 1),
+            "spitze_db": round(_db(np.max(np.abs(summe))), 2), "stimme_unveraendert": bool(np.allclose(summe - mu, st))}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    alt = ap.add_subparsers(dest="cmd", required=True)
+    a = alt.add_parser("ornek"); a.add_argument("thema"); a.add_argument("sekunden", type=float); a.add_argument("aus")
+    a = alt.add_parser("miks"); a.add_argument("stimme"); a.add_argument("thema"); a.add_argument("aus")
+    a.add_argument("--unter", type=float, default=16.0); a.add_argument("--pause", type=float, default=5.0)
+    g = ap.parse_args(argv)
+    if g.cmd == "ornek":
+        sf.write(g.aus, thema(g.thema, g.sekunden), SR, subtype="PCM_24")
+    else:
+        print(miks(g.stimme, g.thema, g.aus, g.unter, g.pause))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -76,7 +76,8 @@ if(T==='zarif'){
  const wf=(w,fs)=>KEY(w)?COR(fs*1.32):MAN(600,fs);
  const wbr=(w,fs)=>{x.font=wf(w,fs);return br(w)};
  function zeilenMix(ws,fs,maxw){const L=[];let z=[],zw=0;const sp=fs*.3;ws.forEach(w=>{const b=wbr(w,fs);if(z.length&&zw+sp+b>maxw){L.push(z);z=[];zw=0}zw+=(z.length?sp:0)+b;z.push(w)});if(z.length)L.push(z);return L}
- untertitel=function(t){const s=seg(t);if(!s)return;const out=cl((s[1]+.1-t)/.22);if(out<=0)return;
+ untertitel=function(t){const on=(V.altyazi||[]).reduce((m,q)=>Math.max(m,cl((t-q[0]+.4)/.4)*cl((q[1]+.5-t)/.4)),0);if(on>0&&!(V.ende&&t>=V.ende.t0+.3))hofText(W/2,SAFE_B-100,820,250,.6*on);
+  const s=seg(t);if(!s)return;const out=cl((s[1]+.1-t)/.22);if(out<=0)return;
   const fs=60,lh=fs*1.5,ws=s[2].split(' '),L=zeilenMix(ws,fs,W-2*MX-100);const y0=SAFE_B-50-(L.length-1)*lh;
   x.save();x.globalAlpha=out;x.textAlign='left';let k=0;
   L.forEach((z,i)=>{const p=eo((t-s[0]-i*.22)/.55);const sp=fs*.3;const tw=z.reduce((a,w)=>a+wbr(w,fs),0)+sp*(z.length-1);let X=W/2-tw/2;const y=y0+i*lh;
@@ -85,12 +86,12 @@ if(T==='zarif'){
   x.restore()};
  const zeileMaske=(txt,font,X,Y,h,p,farbe=WEISS,al='center')=>{x.save();x.font=font;x.textAlign=al;x.beginPath();x.rect(0,Y-h,W,h*1.3);x.clip();x.fillStyle=farbe;weich(()=>x.fillText(txt,X,Y+(1-eo(p))*h*1.05),.8);x.restore()};
  jahr=function(o,t){const a=fenster(t,o.t0,o.t1,.2,.45);if(a<=0)return;const z=t-o.t0;const y=SAFE_T+470;
-  x.save();x.globalAlpha=a;ls(14);zeileMaske('ANNO',MAN(500,32),W/2+7,y-300,40,(z-.0)/.6,OCKER);ls(0);
+  x.save();x.globalAlpha=a;hofText(W/2,y-40,640,480,.6);ls(14);zeileMaske('ANNO',MAN(500,32),W/2+7,y-300,40,(z-.0)/.6,OCKER);ls(0);
   zeileMaske(o.metin,COR(340),W/2,y,300,(z-.15)/.9);
   haar(W/2,y+50,300,(z-.6)/.8,OCKER,3);
   const [l1,...r]=o.alt.split('. ');zeileMaske(l1+'.',COR(92),W/2,y+175,90,(z-.85)/.7);
   ls(8);zeileMaske(r.join('. ').toUpperCase(),MAN(600,36),W/2+4,y+255,44,(z-1.15)/.7);ls(0);x.restore()};
- karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a;
+ karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);
   haar(W/2,y+50,240,(z-1)/.7,OCKER,3);ls(10);zeileMaske(V.karte.unter.toUpperCase(),MAN(600,34),W/2+5,y+130,44,(z-1.2)/.7);ls(0);x.restore()};

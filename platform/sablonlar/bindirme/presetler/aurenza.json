@@ -1,0 +1,47 @@
+{
+ "ad": "aurenza",
+ "aciklama": "Kuyumcu Aurenza (Ferhat): sıcak koyu kart, altın Cormorant, ilk saniyede kanca, sonda takip çağrısı + logo. YAKLAŞIK: tam görünüm için aurenza/ferhat-33/arac motoru referans.",
+ "musteri": "Aurenza Fine Jewelry Berlin (Ferhat)",
+ "kaynak": "/mnt/project-files/aurenza/ferhat-33/ (2026-11-19)",
+ "motor": "lounge",
+ "yazi": "kart",
+ "yaklasik": true,
+ "renk": {
+  "vurgu": "#D9BE8A",
+  "kart": "17,13,10",
+  "koyu": "#110D0A"
+ },
+ "altyazi": {
+  "mod": "blok",
+  "px": 46,
+  "lh": 62,
+  "y": 1935,
+  "maxw": 1060
+ },
+ "ses": {
+  "muzik": null
+ },
+ "anzeige": false,
+ "notlar": [
+  "Müzik yok. Takip çağrısı her zaman SONDA.",
+  "Her videoda önce sahne sahne beyaz dengesi: aurenza/ferhat-33/arac/farbe.py.",
+  "Kartlar yüzden kaçmalı (yüz yüksekse y:1440)."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet",
+ "fontlar": [
+  "500 40px Int",
+  "300 40px Int",
+  "400 40px Int",
+  "italic 500 40px Corm",
+  "italic 600 40px Corm",
+  "600 40px Play",
+  "italic 400 40px Play",
+  "italic 500 40px Play",
+  "italic 600 40px Play"
+ ]
+}

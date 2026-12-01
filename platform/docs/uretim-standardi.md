@@ -38,6 +38,8 @@ python3 platform/sablonlar/kurgu/kurgu.py onizle is/kurgu.json && python3 platfo
 python3 platform/ortak/devir.py /mnt/project-files/<müşteri> --not "Atilla tabağın büyük görünmesini istedi"
 ```
 
+**Bindirme işleri** (çekilmiş videoya yazı/kart/altyazı: müşteri reel'leri, Ebru, Altstadt, Hoteltipps) `platform/sablonlar/bindirme/bindirme.py` ile yürür: preset seç → `veri.json` → `kare` (önizleme) → onay → `uret`. Müşteri klasörüne araç kopyalanmaz. Stil turu biten thread seçilen stili `bindirme.py kaydet` ile preset yapar; preset'ten yapılan seri/müşteri işi Sonnet ile, yeni stil turu Opus ile çalışır (koordinatör thread açarken önerir).
+
 ## 3. Teslim tanımı (hepsi sağlanmadan "teslim" denmez)
 
 - Kısa kenar en az 1080 px, 24 fps ve üstü, H.264 / yuv420p.

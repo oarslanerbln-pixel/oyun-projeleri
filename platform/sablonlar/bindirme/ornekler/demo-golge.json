@@ -1,0 +1,90 @@
+{
+ "preset": "steakdoener-serif",
+ "sure": 12,
+ "altyaziBitis": 9,
+ "altyazi": [
+  {
+   "s": 0.3,
+   "e": 2.6,
+   "w": [
+    [
+     "Heute",
+     0.3
+    ],
+    [
+     "zeige",
+     0.7
+    ],
+    [
+     "ich",
+     1.0
+    ],
+    [
+     "euch",
+     1.2
+    ],
+    [
+     "etwas",
+     1.5
+    ]
+   ]
+  },
+  {
+   "s": 4.2,
+   "e": 7.5,
+   "w": [
+    [
+     "Das",
+     4.2
+    ],
+    [
+     "ist",
+     4.5
+    ],
+    [
+     "ein",
+     4.7
+    ],
+    [
+     "Beispiel.",
+     5.0
+    ]
+   ]
+  }
+ ],
+ "sahneler": [
+  {
+   "tip": "kanca",
+   "t0": 0,
+   "t1": 3.8,
+   "satirlar": [
+    "Ein großer Hook.",
+    "Und eine zweite Zeile."
+   ]
+  },
+  {
+   "tip": "satir",
+   "t0": 4,
+   "t1": 7.5,
+   "metin": "eine kurze Zeile"
+  },
+  {
+   "tip": "alinti",
+   "t0": 7.5,
+   "t1": 9.2,
+   "satirlar": [
+    "„Ein Zitat",
+    "in zwei Zeilen.“"
+   ]
+  },
+  {
+   "tip": "kapanis",
+   "t0": 9.15,
+   "ad": "Markenname",
+   "slogan": "Der Slogan",
+   "adres": "Musterstraße 1",
+   "takip": "folgt",
+   "handle": "@beispiel"
+  }
+ ]
+}

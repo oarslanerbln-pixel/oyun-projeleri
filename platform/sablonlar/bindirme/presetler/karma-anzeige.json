@@ -1,0 +1,46 @@
+{
+ "ad": "karma-anzeige",
+ "aciklama": "Ücretli müşteri reel'i (Atilla'nın hesabında): petrol buzlu kart + şampanya altın, sol üstte 'ANZEIGE' hapı, piyano 16 dB altta.",
+ "musteri": "Karma Medical Ottobrunn",
+ "kaynak": "/mnt/project-files/karma-med/ (2026-12-01)",
+ "motor": "lounge",
+ "yazi": "kart",
+ "renk": {
+  "vurgu": "#D9BF8A",
+  "kart": "8,30,34",
+  "koyu": "#08201F"
+ },
+ "altyazi": {
+  "mod": "blok",
+  "px": 46,
+  "lh": 62,
+  "y": 1935,
+  "maxw": 1060
+ },
+ "ses": {
+  "muzik": "klavier",
+  "unter_db": 16
+ },
+ "anzeige": true,
+ "notlar": [
+  "Ücretli müşteri reel'lerinde müzik + 'Anzeige' zorunlu (Atilla 2026-12-01).",
+  "Sahnelere {'tip':'anzeige'} ekle (bindirme.py preset anzeige:true ise kendisi ekler)."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet",
+ "fontlar": [
+  "500 40px Int",
+  "300 40px Int",
+  "400 40px Int",
+  "italic 500 40px Corm",
+  "italic 600 40px Corm",
+  "600 40px Play",
+  "italic 400 40px Play",
+  "italic 500 40px Play",
+  "italic 600 40px Play"
+ ]
+}

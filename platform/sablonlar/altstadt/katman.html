@@ -10,7 +10,7 @@ const W=1440,H=2560,c=document.getElementById('c');let x=c.getContext('2d');
 const V=window.VERI||{};
 const SAFE_T=256,SAFE_B=1997,MX=120;            // 9:16: oben 10 %, unten 22 % frei
 const MODUS=V.typo?'rein':(V.textStil||'glas');   // glas | schatten | kontur | verlauf
-const OCKER='#E6B54A',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
+const OCKER=V.akzent||'#E6B54A',AKRGB=(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','))(V.akzent||'#E6B54A'),REIHE=V.reihe||'DEUTSCHE ALTSTÄDTE',WEISS='#FFFFFF',GLAS='rgba(11,20,36,.76)',RAND='rgba(255,255,255,.16)';
 const TS=V.typo==='zarif'?["'Cormorant Garamond'",500,1.15,1,0]:{instrument:["'Instrument Serif'",400,1,1,0],jakarta:["'Plus Jakarta Sans'",700,.74,0,-.035],barlow:["'Barlow Condensed'",600,.92,0,-.01],playfair:["'Playfair Display'",600,.8,0,-.01]}[V.titelSchrift||'instrument'];
 const SERIF=(s,it)=>{x.letterSpacing=(TS[4]*s)+'px';return `${it&&TS[3]?'italic ':''}${TS[1]} ${Math.round(s*TS[2])}px ${TS[0]}`}, SANS=(w,s)=>`${w} ${s}px ${V.typo?'Manrope':'Inter'}`;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -36,7 +36,7 @@ function giebel(cx,cy,s,farbe,lw,p=1){x.save();x.translate(cx,cy);x.strokeStyle=
  const w=s*.74,h=s*.46,top=-h/2-s*.3;const L=[[-w/2,-h/2,0,top],[0,top,w/2,-h/2],[-w/2+s*.05,-h/2,-w/2+s*.05,h/2],[w/2-s*.05,-h/2,w/2-s*.05,h/2],[-w/2+s*.05,h/2,w/2-s*.05,h/2],[-w/2+s*.05,0,w/2-s*.05,0],[0,-h/2,0,h/2],[-w/2+s*.05,0,0,h/2],[0,0,-w/2+s*.05,h/2]];
  L.forEach((l,i)=>{const q=cl(p*L.length-i);if(q<=0)return;x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[0]+(l[2]-l[0])*q,l[1]+(l[3]-l[1])*q);x.stroke()});x.restore()}
 function marke(cx,y,p,a='center'){ // "⌂ DEUTSCHE ALTSTÄDTE · Nº 01"
- const teil=String(V.teil||1).padStart(2,'0');x.font=SANS(600,30);ls(8.4);const txt=`DEUTSCHE ALTSTÄDTE   Nº ${teil}`;const w=br(txt);ls(0);
+ const teil=String(V.teil||1).padStart(2,'0');x.font=SANS(600,30);ls(8.4);const txt=`${REIHE}   Nº ${teil}`;const w=br(txt);ls(0);
  const gx=a==='center'?cx-w/2-40:cx+18;giebel(gx,y-12,46,OCKER,3.2,p);x.globalAlpha*=cl(p*1.5);label(txt,a==='center'?cx+30:cx+60,y,WEISS,30,a==='center'?'center':'left')}
 
 // ---------- Untertitel: Inter 600, Wort für Wort aufhellend, dezentes Glas ----------

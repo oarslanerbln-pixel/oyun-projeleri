@@ -545,9 +545,51 @@ if(T==='zarif'){
   zeileMaske(o.ziel,COR(o.zgross||112),cx,cy+220,112,(t-(o.tz||o.t0+.6))/.8);
   (o.notiz||[]).forEach((nz,i)=>zeileMaske(nz[1],COR(64),cx,cy+310+i*78,70,(t-nz[0])/.7));
   x.restore()};
+ // ---------- Mauer: geschlossener Mauerring mit vier Tortürmen, Giebel innen (Bad Münstereifel) ----------
+ EXTRA.mauer=function(o,t){const a=fenster(t,o.t0,o.t1,.2,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+560,rx=o.rx||330,ry=o.ry||210;
+  x.save();x.globalAlpha=a;hofText(cx,cy+60,900,700,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-ry-120,40,z/.6,OCKER);ls(0)}
+  const ring=[];for(let k=0;k<=72;k++){const w=k/72*Math.PI*2-Math.PI/2,r=1+.05*Math.sin(w*3+.7)+.03*Math.cos(w*5);ring.push([cx+Math.cos(w)*rx*r,cy+Math.sin(w)*ry*r])}
+  zug(ring,z/1.3,5,'rgba(255,255,255,.9)');
+  const inn=ring.map(([X,Y])=>[cx+(X-cx)*.93,cy+(Y-cy)*.93]);zug(inn,(z-.2)/1.3,2,'rgba(255,255,255,.45)');
+  [[-Math.PI/2,0],[0,1],[Math.PI/2,2],[Math.PI,3]].forEach(([w,i])=>{const q=cl((z-.5-i*.18)/.4);if(q<=0)return;const r=1+.05*Math.sin(w*3+.7)+.03*Math.cos(w*5),X=cx+Math.cos(w)*rx*r,Y=cy+Math.sin(w)*ry*r;
+   x.save();x.globalAlpha*=q;x.translate(X,Y);x.scale(.6+.4*eo(q),.6+.4*eo(q));x.fillStyle='rgba(10,16,28,.9)';x.strokeStyle=OCKER;x.lineWidth=4;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;
+   x.beginPath();x.rect(-22,-34,44,52);x.fill();x.stroke();x.beginPath();x.moveTo(-26,-34);x.lineTo(0,-62);x.lineTo(26,-34);x.stroke();x.beginPath();x.arc(0,18,11,Math.PI,0);x.stroke();x.restore()});
+  for(const [dx,dy,sz,d] of[[-130,20,86,.7],[-30,-10,100,.8],[85,25,80,.9],[170,-5,70,1]])giebel(cx+dx,cy+dy,sz,'rgba(255,255,255,.8)',3,cl((z-d)/.7));
+  if(o.z1)zeileMaske(o.z1,COR(o.gross||118),cx,cy+ry+190,110,(t-(o.tz1||o.t0+.6))/.8);
+  if(o.z2)zeileMaske(o.z2,COR(o.gross2||96),cx,cy+ry+300,96,(t-(o.tz2||o.t0+2.6))/.8,OCKER);
+  x.restore()};
+ // ---------- Flut: Datum, Wasser steigt über die Giebel, Brücke reißt (Bad Münstereifel 2021) ----------
+ function bruecke(X0,X1,Y,p,col,riss=0){const m=(X0+X1)/2,h=(X1-X0)*.28;
+  const halb=(s,e,dir)=>{x.save();const px=dir<0?X0:X1;x.translate(px,Y);x.rotate(dir*riss*.35);x.translate(-px,-Y+riss*60);x.globalAlpha*=1-riss*.6;
+   const pts=[];for(let k=0;k<=12;k++){const u=s+(e-s)*k/12,X=X0+(X1-X0)*u;pts.push([X,Y-Math.sin(u*Math.PI)*h])}zug(pts,p,4,col);zug([[X0+(X1-X0)*s,Y-h-14],[X0+(X1-X0)*e,Y-h-14]],p-.2,3,col);x.restore()};
+  if(riss<=0){halb(0,1,0)}else{halb(0,.47,-1);halb(.53,1,1)}}
+ EXTRA.flut=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+600;
+  x.save();x.globalAlpha=a;hofText(cx,cy-40,880,720,.85);
+  ls(14);zeileMaske(o.ust||'',MAN(600,32),cx+7,cy-430,40,z/.6,OCKER);ls(0);
+  zeileMaske(o.datum,COR(o.dgross||150),cx,cy-270,140,(z-.15)/.8);
+  const fz=t-(o.flut||o.t0+2),hb=(o.brueckeT||o.t0+5);
+  for(const [dx,sz,d] of[[40,92,0],[150,108,.1],[265,90,.2],[365,80,.3]])giebel(cx+dx,cy-30,sz,'rgba(255,255,255,.85)',3,cl((z-.4-d)/.7));
+  bruecke(cx-400,cx-140,cy+40,(z-.5)/.8,'rgba(255,255,255,.85)',eo(cl((t-hb)/.9)));
+  const lv=eio(cl(fz/2.2));if(lv>0){const top=cy+90-lv*150;wellen(cx,top,860,fz*1.4,lv*1.4,4);
+   const m=cl((fz-1.6)/.6);if(m>0){x.save();x.globalAlpha*=m;x.setLineDash([14,10]);x.strokeStyle=OCKER;x.lineWidth=3;x.beginPath();x.moveTo(cx-430,top-12);x.lineTo(cx+430,top-12);x.stroke();x.restore();etikett(o.marke||'PEGEL',cx+430,top-30,m,OCKER,22,'right')}}
+  if(o.fluss)etikett(o.fluss,cx-270,cy+150,(t-(o.flussT||hb-.4))/.5,'rgba(170,210,240,.95)',26);
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||112),cx,cy+300,110,(t-(o.tz||o.t0+3.6))/.8,OCKER);
+  x.restore()};
+ // ---------- Aufbau: Brücke entsteht neu in Gold, Schutzmauer zieht sich am Ufer entlang ----------
+ EXTRA.aufbau=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+560;
+  x.save();x.globalAlpha=a;hofText(cx,cy+20,880,640,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-300,40,z/.6,OCKER);ls(0)}
+  wellen(cx,cy+70,820,z,z/.8,2);
+  bruecke(cx-330,cx+330,cy+40,(t-(o.brT||o.t0+.2))/1.2,OCKER);
+  const sw=(t-(o.schutzT||o.t0+2))/.9;zug([[cx-410,cy+40],[cx-410,cy-30]],sw*3,4,'rgba(255,255,255,.85)');zug([[cx+410,cy+40],[cx+410,cy-30]],sw*3-.3,4,'rgba(255,255,255,.85)');
+  zug([[cx-410,cy-30],[cx-345,cy-30]],sw*2-.6,4,'rgba(255,255,255,.85)');zug([[cx+345,cy-30],[cx+410,cy-30]],sw*2-.6,4,'rgba(255,255,255,.85)');
+  if(o.z1)zeileMaske(o.z1,COR(o.gross||118),cx,cy+240,110,(t-(o.tz1||o.t0+.4))/.8);
+  (o.marken||[]).forEach(([tt,txt],i)=>{ls(10);zeileMaske(txt,MAN(600,32),cx+5,cy+330+i*58,40,(t-tt)/.6,i?WEISS:OCKER);ls(0)});
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
-  zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);
+  let fsT=250;x.font=COR(fsT);while(br(V.stadt||'')>W-2*MX-40&&fsT>120){fsT-=6;x.font=COR(fsT)}zeileMaske(V.stadt||'',COR(fsT),W/2,y,fsT*.92,(z-.5)/.9);
   haar(W/2,y+50,240,(z-1)/.7,OCKER,3);ls(10);zeileMaske(V.karte.unter.toUpperCase(),MAN(600,34),W/2+5,y+130,44,(z-1.2)/.7);ls(0);x.restore()};
 }
 })();

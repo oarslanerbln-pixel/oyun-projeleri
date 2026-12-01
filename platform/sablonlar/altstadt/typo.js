@@ -414,6 +414,88 @@ if(T==='zarif'){
   if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+S*.9+260,100,(t-(o.tz||o.t0+3.7))/.8);
   if(o.titel2)zeileMaske(o.titel2,COR(o.tgross2||84),cx,cy+S*.9+370,84,(t-(o.tz2||o.t0+7))/.8,OCKER);
   x.restore()};
+ // ---------- Kogge (Strich): Rumpf, Mast, Segel; X/Y = Wasserlinie Mitte ----------
+ function kogge(X,Y,s,p,col='rgba(255,255,255,.9)',wipp=0){x.save();x.translate(X,Y);x.rotate(wipp);const Q=(a,b)=>[a*s,b*s];
+  zug([Q(-1.05,-.32),Q(-.8,.05),Q(.8,.05),Q(1.08,-.36),Q(-1.05,-.32)],p/.6,3.5,col);
+  zug([Q(0,-.33),Q(0,-1.75)],(p-.3)/.4,3,col);
+  zug([Q(.05,-1.62),Q(.62,-1.25),Q(.66,-.78),Q(.62,-.45),Q(.05,-.45)],(p-.45)/.5,3,OCKER);
+  zug([Q(0,-1.75),Q(.28,-1.86),Q(0,-1.95)],(p-.8)/.3,2.5,OCKER);x.restore()}
+ function wellen(cx,y,w,z,q,n=3){for(let i=0;i<n;i++){const Y=y+i*26,pts=[];for(let k=0;k<=40;k++){const X=cx-w/2+k*w/40;pts.push([X,Y+Math.sin(k*.9+z*2.4+i)*5])}zug(pts,q-i*.12,2,`rgba(150,200,240,${.55-i*.12})`)}}
+ function along(pts,f){let L=[],S=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);S+=d}let r=cl(f)*S;
+  for(let i=0;i<L.length;i++){if(r<=L[i]){const u=L[i]?r/L[i]:0;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]}r-=L[i]}return pts[pts.length-1]}
+ // ---------- Sperre: Kogge fährt an, Schlagbaum senkt sich vor der Stadt (Hann. Münden) ----------
+ EXTRA.sperre=function(o,t){const a=fenster(t,o.t0,o.t1,.2,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+600;
+  x.save();x.globalAlpha=a;hofText(cx,cy-20,820,600,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-360,40,z/.6,OCKER);ls(0)}
+  x.save();x.translate(cx,cy);x.scale(1.5,1.5);x.translate(-cx,-cy);wellen(cx,cy+40,820,z,z/.7);
+  for(const [dx,s,d] of[[200,96,.1],[300,80,.2],[390,90,.3]])giebel(cx+dx,cy-60,s,'rgba(255,255,255,.85)',3,cl((z-d)/.7));
+  const sp=t-(o.sperre||o.t0+1.3),bx=cx+120;zug([[bx,cy+30],[bx,cy-90]],(z-.2)/.5,4,OCKER);
+  const r=cl(sp/.5),ang=-Math.PI/2*(1-eo(r));x.save();x.translate(bx,cy-80);x.rotate(ang+Math.PI);x.globalAlpha*=cl((z-.5)/.3);x.strokeStyle=OCKER;x.lineWidth=6;x.lineCap='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.beginPath();x.moveTo(0,0);x.lineTo(170,0);x.stroke();
+   for(let i=1;i<3;i++){x.beginPath();x.moveTo(i*60,-7);x.lineTo(i*60+24,7);x.stroke()}x.restore();
+  const f=eo(cl(z/1.6)),sx=cx-480+f*(bx-250-(cx-480)),halt=cl(sp/.4);kogge(sx,cy+20,80,z/.4,'rgba(255,255,255,.9)',Math.sin(z*2.2)*.03+(halt>0&&halt<1?-.04*Math.sin(halt*Math.PI):0));x.restore();
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+330,100,(t-(o.tz||o.t0+1.8))/.8);
+  x.restore()};
+ // ---------- Name: zwei Schreibweisen, Fragezeichen, Kommentar-Blase ----------
+ EXTRA.name=function(o,t){const a=fenster(t,o.t0,o.t1,.25,.4);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+470;
+  x.save();x.globalAlpha=a;hofText(cx,cy+90,820,560,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-170,40,z/.6,OCKER);ls(0)}
+  let fs=128;x.font=COR(fs);while(br(o.n1)>W-2*MX-80&&fs>80){fs-=4;x.font=COR(fs)}
+  zeileMaske(o.n1,COR(fs),cx,cy,fs,(z-.1)/.8);
+  const od=t-(o.oder||o.t0+1.5);ls(10);zeileMaske('ODER',MAN(600,30),cx+5,cy+100,40,od/.5,OCKER);ls(0);
+  haar(cx-170,cy+88,140,od/.6,'rgba(230,181,74,.7)',2);haar(cx+170,cy+88,140,od/.6,'rgba(230,181,74,.7)',2);
+  zeileMaske(o.n2,COR(fs),cx,cy+240,fs,(t-(o.z2||o.t0+1.7))/.8);
+  const fr=-1;if(fr>0){x.save();x.globalAlpha*=cl(fr/.5);x.font=COR(150);x.fillStyle=OCKER;x.textAlign='center';const s=1+.06*Math.sin(fr*3);x.translate(cx+W*.36,cy+130);x.scale(s,s);weich(()=>x.fillText('?',0,0),.8);x.restore()}
+  const km=t-(o.kommentar||o.t0+3.9);if(km>0){const by=cy+390,q=eo(cl(km/.5));x.save();x.globalAlpha*=q;x.translate(cx,by+(1-q)*20);
+   x.strokeStyle=WEISS;x.lineWidth=3;x.lineJoin='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.beginPath();rr(-400,-60,800,120,60);x.stroke();
+   x.beginPath();x.moveTo(-300,60);x.lineTo(-336,100);x.lineTo(-256,60);x.stroke();
+   x.font=MAN(600,38);ls(4);x.fillStyle=WEISS;x.textAlign='center';x.fillText('SCHREIB ES IN DIE KOMMENTARE',0,14);ls(0);x.restore()}
+  x.restore()};
+ // ---------- Flüsse: Werra + Fulda fließen zusammen, Weser entsteht (Hann. Münden) ----------
+ EXTRA.fluesse=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+600;
+  const [lo0,la0]=o.mitte,k=o.mass||2500,cs=Math.cos(la0*Math.PI/180),P=([lo,la])=>[cx+(lo-lo0)*k*cs,cy-(la-la0)*k];
+  const Wr=o.werra.map(P),Fu=o.fulda.map(P),We=o.weser.map(P),bl='rgba(140,195,240,.9)';
+  x.save();x.globalAlpha=a;hofText(cx,cy+20,860,800,.9);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-420,40,z/.6,OCKER);ls(0)}
+  zug(Wr,z/1.1,5,bl);zug(Fu,(z-.15)/1.1,5,bl);const ws=z-1.15;zug(We,ws/1,8,'rgba(150,205,245,.95)');
+  for(const [pts,ph0,st] of[[Wr,0,.2],[Fu,.3,.35],[We,.6,1.4]])for(let i=0;i<6;i++){const q=cl((z-st-.6)/.5);if(q<=0)continue;const f=(z*.28+i/6+ph0)%1;const [X,Y]=along(pts,f);x.save();x.globalAlpha*=q*Math.sin(f*Math.PI)*.9;x.fillStyle='#fff';x.beginPath();x.arc(X,Y,4,0,7);x.fill();x.restore()}
+  const lw=(pts,f)=>along(pts,f);etikett('WERRA',lw(Wr,.25)[0]+80,lw(Wr,.25)[1],(z-.6)/.5,'rgba(170,215,245,.95)',26);
+  etikett('FULDA',lw(Fu,.25)[0]-80,lw(Fu,.25)[1],(z-.7)/.5,'rgba(170,215,245,.95)',26);etikett('WESER',lw(We,.6)[0]+95,lw(We,.6)[1],(ws-.4)/.5,'rgba(170,215,245,1)',30);
+  const [HX,HY]=P(o.ort),hq=cl((z-1)/.5);if(hq>0){x.save();x.globalAlpha*=hq;x.fillStyle=OCKER;x.beginPath();x.arc(HX,HY,13,0,7);x.fill();x.strokeStyle=OCKER;x.lineWidth=3;
+   for(let j=0;j<2;j++){const ph=(z*.5+j/2)%1;x.globalAlpha=a*hq*(1-ph)*.8;x.beginPath();x.arc(HX,HY,18+ph*60,0,7);x.stroke()}x.restore();etikett((o.ortname||V.stadt).toUpperCase(),HX-30,HY+52,hq,OCKER,24,'right')}
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||84),cx,cy+440,84,(t-(o.tz||o.t0+1.6))/.8);
+  x.restore()};
+ // ---------- Stapelrecht: Kogge legt an, Kisten an Land, 3 Tage Markt, weiterfahren, Stadt wird reich ----------
+ EXTRA.stapel=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+560;
+  const an=o.anlegen,au=o.ausladen,tg=o.tage,we=o.weiter,re=o.reich;
+  x.save();x.globalAlpha=a;hofText(cx,cy+40,880,700,.9);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-390,40,z/.6,OCKER);ls(0)}
+  // Stadt + Kai
+  x.save();x.translate(cx,cy-40);x.scale(1.45,1.45);x.translate(-cx,-cy+40);
+  for(const [dx,s,d] of[[-330,84,.1],[-200,100,.2],[-60,86,.3],[80,104,.4],[220,90,.5],[350,80,.6]])giebel(cx+dx,cy-120,s,'rgba(255,255,255,.85)',3,cl((z-d)/.7));
+  zug([[cx-470,cy-40],[cx+470,cy-40]],(z-.2)/.7,3,'rgba(255,255,255,.7)');
+  wellen(cx,cy+60,1000,z,(z-.1)/.7);
+  // Kogge: kommt von links, liegt am Kai, fährt nach rechts weiter
+  const kx=t<we?cx-560+eo(cl(z/(an-o.t0)))*(560-0):cx+eio(cl((t-we)/1.6))*620,ky=cy+50,wa=Math.sin(z*2.2)*.025;
+  const kq=t<we+1.2?1:cl(1-(t-we-1.2)/.4);x.save();x.globalAlpha*=kq;kogge(kx,ky,76,z/.4,'rgba(255,255,255,.92)',wa);x.restore();
+  // Kisten: vom Schiff an Land (Bögen), dann verkauft (Münzen)
+  const boxes=[[-120,-74],[-40,-74],[40,-74]];boxes.forEach(([bx,by],i)=>{const p=cl((t-au-i*.3)/.55);if(p<=0)return;const sold=tg?cl((t-tg[i]-.2)/.4):0;
+   const sx=kx-30+i*20,sy=ky-50,ex=cx+bx,ey=cy+by,X=sx+(ex-sx)*eio(p),Y=sy+(ey-sy)*eio(p)-Math.sin(p*Math.PI)*120;
+   x.save();x.globalAlpha*=1-sold;x.strokeStyle=OCKER;x.lineWidth=3;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.strokeRect(X-28,Y-56,56,56);x.beginPath();x.moveTo(X-28,Y-56);x.lineTo(X+28,Y);x.moveTo(X+28,Y-56);x.lineTo(X-28,Y);x.stroke();x.restore();
+   if(sold>0){x.save();x.globalAlpha*=Math.sin(sold*Math.PI)+(sold>=1?0:0);x.fillStyle=OCKER;x.beginPath();x.arc(ex,ey-28-sold*60,14,0,7);x.fill();x.restore()}});
+  x.restore();
+  // Tageszähler
+  if(tg){const q=cl((t-tg[0]+.5)/.5)*cl((we+.6-t)/.4);if(q>0){x.save();x.globalAlpha*=q;tg.forEach((ti,i)=>{const X=cx+250+i*80,Y=cy-300,d=cl((t-ti)/.5);
+    x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.beginPath();x.arc(X,Y,24,0,7);x.stroke();if(d>0){x.fillStyle=OCKER;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,24,-Math.PI/2,-Math.PI/2+Math.PI*2*d);x.closePath();x.fill()}});
+    etikett('3 TAGE MARKT',cx+330,cy-235,1,OCKER,24);x.restore()}}
+  // Reichtum: Münzen steigen über der Stadt
+  const rq=t-re;if(rq>0)for(let i=0;i<14;i++){const ph=(rq*.35+i/14)%1,X=cx-560+((i*137)%1120),Y=cy-200-ph*240;x.save();x.globalAlpha*=cl(rq/.6)*Math.sin(ph*Math.PI)*.9;x.strokeStyle=OCKER;x.lineWidth=3;
+   x.beginPath();x.ellipse(X,Y,18*Math.abs(Math.cos(rq*2+i)),18,0,0,7);x.stroke();x.restore()}
+  // Schritt-Zeilen
+  const S=[[an,'Anlegen.'],[au,'Alles ausladen.'],[tg[0]-.4,'Drei Tage verkaufen.'],[we,'Erst dann weiter.'],[re,'Die Stadt wurde reich.']];
+  S.forEach(([s0,txt],i)=>{const e=i<S.length-1?S[i+1][0]:o.t1+1;if(t<s0-.05||t>e+.2)return;const out=cl((t-e)/.2);x.save();x.globalAlpha*=1-out;
+   zeileMaske(txt,COR(i===4?104:96),cx,cy+400,96,(t-s0)/.6,i===4?OCKER:WEISS);x.restore();
+   ls(8);etikett(i<4?`SCHRITT ${i+1}`:'ÜBER JAHRHUNDERTE',cx,cy+270,cl((t-s0)/.4)*(1-out),'rgba(230,181,74,.9)',26);ls(0)});
+  x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske(`DEUTSCHE ALTSTÄDTE  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   zeileMaske(V.stadt||'',COR(250),W/2,y,230,(z-.5)/.9);

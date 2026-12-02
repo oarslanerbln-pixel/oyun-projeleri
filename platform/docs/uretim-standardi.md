@@ -46,6 +46,7 @@ python3 platform/ortak/devir.py /mnt/project-files/<müşteri> --not "Atilla tab
 - Müzik var (Atilla'nın içerik kuralı); ses ve müzik lisansı teslim klasöründe yazılı.
 - Seslendirme ElevenLabs ile. Kalite raporunda `seslendirme` uyarısı (Piper yedeği) varsa teslim edilmez; kredi ya da anahtar sorunu çözülüp yeniden seslendirilir.
 - Marka renkleri ve logo marka dosyasından; metin yazım ve rakam kontrolünden geçmiş (fiyat, tarih, adres).
+- **Thumbnail/kapak (Atilla, 2026-11-30 ve 2026-12-02 tekrar):** yazı HER ZAMAN alt bölümde, serbest alt %22'nin hemen üstünde (üst satır ~%57, altın italik satır ~%76'da biter). Asla üstte/tavanda değil, asla yüzünün üstünde değil: kişi üst ~%55'e gelecek şekilde kadrajla (`--oy`). Araç: `platform/ortak/kapak.js` (bilerek "üst" modu yok). Kişili karelerde önce ~6 numaralı aday göster.
 - Yalnız istenen formatlar; dosya adları `<marka>-<konu>-<stil>-<format>.mp4`.
 - Panel, açılış sayfası ya da HTML teslimi: sayfa kapısı (`platform/ortak/sayfa.py`) `gecti` ya da gerekçeli `uyarili`; telefonda yana kayma, ekrandan taşan öğe, okunmaz kontrast ve kırık görsel yok. Claude yalnız `<ad>.sayfa.png` kontakt sayfasına bakar.
 - YZ görseli (`platform/uretim/gorsel.py`): önce `flux-schnell` taslak varyantları, seçilen fikir final modelle (`flux-ultra`, `recraft`, `recraft-svg`) bir kez. Final görsel hedefe büyütülmez; `gorsel-kaydi.csv` teslim klasöründe kalır (model, maliyet, lisans).

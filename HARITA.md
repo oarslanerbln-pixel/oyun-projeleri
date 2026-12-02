@@ -69,6 +69,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `altstadt/hattingen/` | Deutsche Altstädte Teil 5 Hattingen (Szenen kontrast/buegeleisen/ruhrkarte), Teslim in `teslim/`, DEVIR |
 | `altstadt/bayreuth/` | Deutsche Altstädte Teil 6 Bayreuth (Szenen buehne/prunk/huegel), Teslim in `teslim/`, DEVIR |
 | `altstadt/hann-muenden/` | Deutsche Altstädte Teil 7 Hann. Münden (Szenen sperre/name/fluesse/stapel), Teslim in `teslim/`, DEVIR |
+| `altstadt/bad-muenstereifel/` | Deutsche Altstädte Teil 8 Bad Münstereifel (Szenen mauer/flut/aufbau), Teslim in `teslim/`, DEVIR |
 | `altstadt/marburg/` | Deutsche Altstädte Teil 9 Marburg (Szenen schlossberg/buch), Teslim in `teslim/`, DEVIR |
 | `alternatif/`, `analiz-haber/`, `bumper/`, `render/`, `urun-vitrini/`, `atolye/` | Eski demo çıktıları |
 

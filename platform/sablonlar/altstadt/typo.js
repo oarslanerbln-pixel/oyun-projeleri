@@ -532,6 +532,39 @@ if(T==='zarif'){
   o.punkte.forEach(([tt,txt],i)=>{const q=(t-tt)/.6;if(q<=0)return;const y=y0+i*lh;
    zug([[X+4,y-30],[X+22,y-12],[X+54,y-52]],q*1.5,5,OCKER);zeileMaske(txt,COR(fs),X+96,y,fs,q,WEISS,'left')});
   x.restore()};
+ // ---------- Schlossberg: Häuser klettern den steilen Hang hinauf, oben zeichnet sich das Schloss (Marburg) ----------
+ EXTRA.schlossberg=function(o,t){const a=fenster(t,o.t0,o.t1,.4,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+660,S=o.s||300;
+  const P=(dx,dy)=>[cx+dx*S,cy+dy*S],gr='rgba(255,255,255,.88)';
+  x.save();x.globalAlpha=a;hofText(cx,cy+40,920,1080,.9);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S*1.62,40,z/.6,OCKER);ls(0)}
+  const H=[[-1.6,.95],[-1.1,.8],[-.6,.5],[-.15,.12],[.2,-.28],[.55,-.45],[.9,-.36],[1.25,.25],[1.6,.95]];
+  const gy=X=>{for(let i=1;i<H.length;i++)if(X<=H[i][0]){const u=(X-H[i-1][0])/(H[i][0]-H[i-1][0]);return H[i-1][1]+(H[i][1]-H[i-1][1])*u}return .95};
+  zug(H.map(([X,Y])=>P(X,Y)),z/1.0,4,'rgba(150,205,125,.92)');
+  for(let i=0;i<6;i++){const X=-1.3+i*.29,y=gy(X)+.02,h=.15,q=(z-.5-i*.13)/.5;
+   zug([P(X-.1,y),P(X-.1,y-h),P(X,y-h-.12),P(X+.1,y-h),P(X+.1,y)],q,2.5,gr);zug([P(X,y-.05),P(X,y-.1)],q-.5,2,OCKER)}
+  const b=t-(o.schloss||o.t0+1.4),y0=-.42;
+  zug([P(.3,y0),P(.3,y0-.34),P(.8,y0-.34),P(.8,y0)],b/.8,3.5,gr);
+  zug([P(.3,y0-.34),P(.4,y0-.5),P(.6,y0-.5),P(.68,y0-.42)],(b-.35)/.6,3.5,gr);
+  zug([P(.66,y0-.34),P(.66,y0-.66),P(.73,y0-.8),P(.8,y0-.66),P(.8,y0-.34)],(b-.5)/.7,3.5,OCKER);
+  for(let i=0;i<3;i++){const X=.38+i*.1;zug([P(X,y0-.12),P(X,y0-.22)],(b-.9-i*.06)/.3,2.5,OCKER)}
+  const pf=cl((b-1)/.4);if(pf>0){x.save();x.globalAlpha*=pf;x.fillStyle=OCKER;const [FX,FY]=P(.73,y0-.8);x.fillRect(FX-1.5,FY-48,3,48);x.beginPath();x.moveTo(FX+1.5,FY-48);x.lineTo(FX+34,FY-38+Math.sin(z*4)*3);x.lineTo(FX+1.5,FY-28);x.fill();x.restore()}
+  etikett(o.l1||'OBERSTADT',...P(-1.0,1.2),(z-1.2)/.5,WEISS,24);etikett(o.l2||'SCHLOSS',...P(.55,1.2),(b-1)/.5,'rgba(160,215,135,.95)',24);
+  if(o.titel)zeileMaske(o.titel,COR(o.tgross||100),cx,cy+S*1.2+150,100,(t-(o.tz||o.t0+2))/.8);
+  x.restore()};
+ // ---------- Buch: Märchenbuch schlägt sich auf, Seiten blättern, Funken steigen auf ----------
+ EXTRA.buch=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+640,S=o.s||270;
+  const P=(dx,dy)=>[cx+dx*S,cy+dy*S],gr='rgba(255,255,255,.88)';
+  x.save();x.globalAlpha=a;hofText(cx,cy+90,920,940,.88);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-S*1.4,40,z/.6,OCKER);ls(0)}
+  const kante=(sg,top,f=1,lift=0)=>{const p=[];for(let i=0;i<=20;i++){const u=i/20;p.push(P(sg*u*1.5*f,(top?-.75:.35)-.12*Math.sin(u*Math.PI)-lift*Math.sin(u*Math.PI/2)))}return p};
+  zug([P(0,.35),P(0,-.75)],z/.5,4,gr);
+  for(const sg of[-1,1]){const tp=kante(sg,1),bt=kante(sg,0);zug([...tp,bt[20],...bt.slice().reverse()],(z-.15)/1.1,3.5,gr);
+   for(let k=0;k<5;k++){const yy=-.52+k*.17;zug([P(sg*.2,yy),P(sg*1.3,yy)],(z-.9-k*.08)/.4,2,'rgba(255,255,255,.45)')}}
+  for(const bz of(o.blaetter||[])){const p=(t-bz)/.8;if(p<=0||p>=1)continue;const f=Math.cos(Math.PI*eio(p)),li=.3*Math.sin(Math.PI*p);zug([...kante(1,1,f,li),P(1.5*f,.35-li*.6),P(0,.35)],1,3,OCKER)}
+  const fk=t-(o.funke||o.t0+2.5);if(fk>0)for(let i=0;i<9;i++){const ph=(fk*.35+i/9)%1,X=(Math.sin(i*2.3)*.9),Y=-.9-ph*1.0;x.save();x.globalAlpha*=cl(fk/.6)*Math.sin(Math.PI*ph);x.strokeStyle=OCKER;x.lineWidth=2.5;const [SX,SY]=P(X,Y),r=9+4*Math.sin(i);x.beginPath();x.moveTo(SX-r,SY);x.lineTo(SX+r,SY);x.moveTo(SX,SY-r);x.lineTo(SX,SY+r);x.stroke();x.restore()}
+  if(o.z1)zeileMaske(o.z1,COR(o.tgross||96),cx,cy+S*.4+180,96,(t-(o.tz1||o.t0+1))/.8);
+  if(o.z2)zeileMaske(o.z2,COR(o.tgross2||76),cx,cy+S*.4+290,76,(t-(o.tz2||o.t0+3.5))/.8,OCKER);
+  x.restore()};
  // Weg: Hotel → Ziel, Minuten, Verkehrsmittel, Notizen
  EXTRA.weg=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+520;
   x.save();x.globalAlpha=a;hofText(cx,cy+40,900,820,.85);

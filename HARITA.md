@@ -14,7 +14,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | Yol | Ne |
 |---|---|
 | `platform/docs/` | `mimari.md` (mimari), `uretim-standardi.md` (çalışma kuralları), `arastirma-3d.md` |
-| `platform/ortak/` | `akis.py` (sipariş akışı), `uret.py` (tek komutla sipariş), `onizleme.py` (senaryo önizleme sayfası), `animatik.py` (onay öncesi küçük hareket taslağı), `katalog.py` (teslim kataloğu: `ara`), `panel.py` (panel siparişi ↔ sipariş klasörü), `kalite.py` (kalite kapısı → kalite.json), `devir.py` (DEVIR.md yazar), `sessiz.py` (uzun çıktıyı kısaltır), `formatlar.py`, `mastering.py`, `sfx.py`, `miks.py` (konuşmada kısma, vuruş, efekt kökü), `kutuphane.py` (CC0 kayıtlı efekt kütüphanesi; dosyalar `.onbellek/efekt-kutuphanesi`), `sayfa.py` (sayfa kontrolü), `altyazi.py` (kelime zamanları, kelime kelime altyazı, .srt/.vtt, `yak`), `dil_varyanti.py` (TR/DE varyantı: çeviri tablosu → `<ad>.de.json`; siparişte `"diller"`), `harita.py` (harita/rota geometrisi, yer adı arama, mesafe; dünya verisi `ortak/veri/`), `yayin.py` (yayın paketi: kapak, altyazı, başlık/açıklama/etiket → `<iş>/yayin/<video>/`) |
+| `platform/ortak/` | `akis.py` (sipariş akışı), `uret.py` (tek komutla sipariş), `onizleme.py` (senaryo önizleme sayfası), `animatik.py` (onay öncesi küçük hareket taslağı), `katalog.py` (teslim kataloğu: `ara`), `panel.py` (panel siparişi ↔ sipariş klasörü), `kalite.py` (kalite kapısı → kalite.json), `devir.py` (DEVIR.md yazar), `sessiz.py` (uzun çıktıyı kısaltır), `formatlar.py`, `mastering.py`, `sfx.py`, `miks.py` (konuşmada kısma, vuruş, efekt kökü), `kutuphane.py` (CC0 kayıtlı efekt kütüphanesi; dosyalar `.onbellek/efekt-kutuphanesi`), `sayfa.py` (sayfa kontrolü), `altyazi.py` (kelime zamanları, kelime kelime altyazı, .srt/.vtt, `yak`), `dil_varyanti.py` (TR/DE varyantı: çeviri tablosu → `<ad>.de.json`; siparişte `"diller"`), `harita.py` (harita/rota geometrisi, yer adı arama, mesafe; dünya verisi `ortak/veri/`), `kapak.js` (Playfair+altın italik thumbnail; yazı daima altta, alt %22'nin üstünde), `yayin.py` (yayın paketi: kapak, altyazı, başlık/açıklama/etiket → `<iş>/yayin/<video>/`) |
 | `platform/ses/` | `seslendirme.py`: ElevenLabs (varsayılan) + Piper yedeği, önbellek `PF/.onbellek/ses`; `yonetmen.py`: ses yönetmeni (satır başına ton/ayar, tarzlar, durak ve tempo denetimi) |
 | `platform/uretim/` | AI üretim: `uretim.py` (fal.ai Kling), `gorsel.py` (Flux/Recraft), bütçe + önbellek; `FAL_KEY` gerekir |
 | `platform/marka`, `metin`, `medya` | marka paleti, metin/çeviri tablosu, teslim formatları (`teslim.json`, `turev.py`) |
@@ -70,6 +70,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `altstadt/bayreuth/` | Deutsche Altstädte Teil 6 Bayreuth (Szenen buehne/prunk/huegel), Teslim in `teslim/`, DEVIR |
 | `altstadt/hann-muenden/` | Deutsche Altstädte Teil 7 Hann. Münden (Szenen sperre/name/fluesse/stapel), Teslim in `teslim/`, DEVIR |
 | `altstadt/bad-muenstereifel/` | Deutsche Altstädte Teil 8 Bad Münstereifel (Szenen mauer/flut/aufbau), Teslim in `teslim/`, DEVIR |
+| `altstadt/marburg/` | Deutsche Altstädte Teil 9 Marburg (Szenen schlossberg/buch), Teslim in `teslim/`, DEVIR |
 | `alternatif/`, `analiz-haber/`, `bumper/`, `render/`, `urun-vitrini/`, `atolye/` | Eski demo çıktıları |
 
 ## DEVIR.md listesi

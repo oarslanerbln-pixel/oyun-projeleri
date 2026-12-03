@@ -75,3 +75,4 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 
 ## DEVIR.md listesi
 `gelistirme/`, `the-leaf/4-ebru-3d/`, `le-mariage/`, `markalasma-nedir/` (+ `30sn-v2`, `tek-cizgi-30sn`, `tek-cizgi-20sn`, `-de`, `-logo`, `-de-logo`), `atilla-ebook/`, `al-andalus/`, `uzun-video/kucuk-aliskanliklar/`, `yeni-stiller-2/cizgisel/`, `yeni-stiller-2/paket-c/`, `ortak-sahne-dili/`, `altstadt/wetzlar/`
+| `altstadt/aachen-a/` | Deutsche Altstädte Aachen A (Köln- und Córdoba-Vergleich, vor Teil 10 Elefant online; Szene boegen), Teslim in `teslim/`, DEVIR |

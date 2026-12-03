@@ -536,6 +536,19 @@ if(T==='zarif'){
    x.fillStyle=OCKER;rr(W/2-pw/2,py,pw,ph,50);x.fill();x.fillStyle='#14203A';x.textAlign='center';x.fillText(o.pille,W/2+1,py+64);x.restore();ls(0)}}
   if(o.link){ls(2);zeileMaske(o.link,MAN(600,36),W/2+1,cy+300,42,(t-o.tl)/.6,WEISS);ls(0)}
   x.restore()};
+ // ---------- Bögen: zwei gestreifte Bögen nebeneinander (z. B. Aachen ↔ Córdoba), dann Frage ----------
+ function bogen(cx,cy,R,p,hufe){const n=13,r=R*.66,a0=Math.PI+(hufe?.32:0),a1=-(hufe?.32:0),d=(a0-a1)/n;x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;
+  for(let i=0;i<n;i++){const q=eo(cl(p*n*1.15-i*.9));if(q<=0)continue;const s=a0-i*d,e=s-d*q;x.beginPath();x.arc(cx,cy,R,-s,-e);x.arc(cx,cy,r,-e,-s,true);x.closePath();
+   x.fillStyle=i%2?'rgba(246,238,222,.95)':'rgba(176,62,44,.95)';x.fill()}
+  x.restore();const lp=cl(p*1.4-.2),ly=R*.95;zug([[cx-(R+r)/2*(hufe?.94:1),cy+(hufe?R*.2:0)],[cx-(R+r)/2*(hufe?.94:1),cy+ly]],lp,6,'rgba(255,255,255,.85)');zug([[cx+(R+r)/2*(hufe?.94:1),cy+(hufe?R*.2:0)],[cx+(R+r)/2*(hufe?.94:1),cy+ly]],lp,6,'rgba(255,255,255,.85)')}
+ EXTRA.boegen=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cy=o.y||SAFE_T+560,dx=270,R=190;
+  x.save();x.globalAlpha=a;hofText(W/2,cy+60,900,720,.8);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,cy-300,40,z/.6,OCKER);ls(0)}
+  (o.seiten||[]).forEach(([name,jahr,hufe],i)=>{const cx=W/2+(i?dx:-dx),q=(z-.2-i*.55)/1.3;bogen(cx,cy,R,q,hufe);
+   zeileMaske(name,COR(84),cx,cy+R*.95+110,80,(z-.6-i*.55)/.7);ls(6);zeileMaske(jahr,MAN(600,34),cx+3,cy+R*.95+175,40,(z-.8-i*.55)/.7,OCKER);ls(0)});
+  if(o.mitte){const p=cl((z-1.1)/.6);x.save();x.globalAlpha=a*p;x.font=COR(90);x.fillStyle='rgba(255,255,255,.9)';x.textAlign='center';x.fillText(o.mitte,W/2,cy+20);x.restore()}
+  if(o.frage){const q=(t-o.tz)/.7;if(q>0){haar(W/2,cy+R*.95+240,260,q,OCKER,3);zeileMaske(o.frage,COR(150),W/2,cy+R*.95+400,150,q,OCKER)}}
+  x.restore()};
  EXTRA.liste=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,y0=o.y||SAFE_T+330,lh=o.lh||120,n=o.punkte.length,fs=o.gross||92;
   x.save();x.globalAlpha=a;hofText(cx,y0+lh*(n-1)/2-30,800,lh*n+300,.8);
   if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,y0-130,40,z/.6,OCKER);ls(0)}

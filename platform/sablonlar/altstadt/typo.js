@@ -525,6 +525,17 @@ if(T==='zarif'){
   if(o.unter){ls(8);zeileMaske(o.unter.toUpperCase(),MAN(600,34),cx+4,cy+330,44,(t-ts-.5)/.7);ls(0)}
   x.restore()};
  // Ausstattung: Liste mit Haken, Punkt für Punkt im Takt der Stimme
+ // ---------- Guide-Werbung: Werbekennzeichnung, Titel, Eckdaten, „Schreib GUIDE“-Pille, Link (Untertitel bleiben sichtbar) ----------
+ EXTRA.guide=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.3);if(a<=0)return;const z=t-o.t0,cy=o.y||1420;
+  x.save();x.globalAlpha=a;hofText(W/2,cy+40,720,380,.75);
+  ls(12);zeileMaske(o.ust||'WERBUNG · EIGENES PRODUKT',MAN(600,30),W/2+6,cy-190,38,z/.6,OCKER);ls(0);
+  zeileMaske(o.titel,COR(128),W/2,cy-60,120,(z-.15)/.8);
+  haar(W/2,cy-10,260,(z-.5)/.7,OCKER,3);
+  ls(3);zeileMaske(o.zeile,MAN(500,40),W/2+2,cy+62,46,(z-.7)/.7,'rgba(255,255,255,.92)');ls(0);
+  if(o.pille){const p=cl((t-o.tp)/.45);if(p>0){x.save();x.globalAlpha=a*p;x.font=MAN(700,44);ls(2);const tw=br(o.pille),pw=tw+120,ph=100,py=cy+120+(1-eo(p))*24;
+   x.fillStyle=OCKER;rr(W/2-pw/2,py,pw,ph,50);x.fill();x.fillStyle='#14203A';x.textAlign='center';x.fillText(o.pille,W/2+1,py+64);x.restore();ls(0)}}
+  if(o.link){ls(2);zeileMaske(o.link,MAN(600,36),W/2+1,cy+300,42,(t-o.tl)/.6,WEISS);ls(0)}
+  x.restore()};
  EXTRA.liste=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,y0=o.y||SAFE_T+330,lh=o.lh||120,n=o.punkte.length,fs=o.gross||92;
   x.save();x.globalAlpha=a;hofText(cx,y0+lh*(n-1)/2-30,800,lh*n+300,.8);
   if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,y0-130,40,z/.6,OCKER);ls(0)}

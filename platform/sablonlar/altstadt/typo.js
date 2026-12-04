@@ -435,6 +435,19 @@ if(T==='zarif'){
   const f=eo(cl(z/1.6)),sx=cx-480+f*(bx-250-(cx-480)),halt=cl(sp/.4);kogge(sx,cy+20,80,z/.4,'rgba(255,255,255,.9)',Math.sin(z*2.2)*.03+(halt>0&&halt<1?-.04*Math.sin(halt*Math.PI):0));x.restore();
   if(o.titel)zeileMaske(o.titel,COR(o.tgross||104),cx,cy+330,100,(t-(o.tz||o.t0+1.8))/.8);
   x.restore()};
+ // ---------- Namenszeile: dezente Bauchbinde, Ocker-Linie zeichnet sich (optional Zeiger auf die Person), Name steigt aus der Linie ----------
+ EXTRA.namenszeile=function(o,t){const a=fenster(t,o.t0,o.t1,.25,.4);if(a<=0)return;const z=t-o.t0,X=o.x||W/2,Y=o.y||SAFE_T+420,al=o.al||'center',zd=o.zeiger?.45:0;
+  x.save();x.globalAlpha=a;let fs=o.gross||118;x.font=COR(fs);while(br(o.ad)>W-2*MX-40&&fs>70){fs-=4;x.font=COR(fs)}
+  const w=br(o.ad);x.font=MAN(600,32);ls(10);const wr=o.rolle?br(o.rolle):0;ls(0);const lw=Math.max(w,wr)+40,L0=al==='left'?X-14:X-lw/2,cx=al==='left'?L0+lw/2:X;
+  hofText(cx,Y+10,lw/2+200,(o.ust?300:240),.62);
+  if(o.zeiger){const [px,py]=o.zeiger,q=eio(cl(z/.55)),ex=L0,ey=Y+28;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;
+   x.globalAlpha*=cl(z/.25);x.strokeStyle=OCKER;x.lineWidth=3;x.beginPath();x.arc(px,py,10+6*eo(cl(z/.4)),0,7);x.stroke();x.fillStyle=OCKER;x.beginPath();x.arc(px,py,4,0,7);x.fill();
+   x.strokeStyle='rgba('+AKRGB+',.9)';x.lineWidth=2.5;x.beginPath();x.moveTo(px,py);x.lineTo(px+(ex-px)*q,py+(ey-py)*q);x.stroke();x.restore()}
+  const hp=(z-zd-.1)/.8;if(al==='left'){x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=6;x.fillStyle=OCKER;x.fillRect(L0,Y+27,lw*eio(cl(hp)),3);x.restore()}else haar(X,Y+27,lw,hp,OCKER,3);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,30),al==='left'?X+3:X+7,Y-fs-12,40,(z-zd-.1)/.6,'rgba(255,255,255,.82)',al);ls(0)}
+  zeileMaske(o.ad,COR(fs),X,Y,fs,(z-zd-.25)/.8,WEISS,al);
+  if(o.rolle){ls(10);zeileMaske(o.rolle,MAN(600,32),al==='left'?X+3:X+5,Y+92,42,(z-zd-.55)/.7,OCKER,al);ls(0)}
+  x.restore()};
  // ---------- Name: zwei Schreibweisen, Fragezeichen, Kommentar-Blase ----------
  EXTRA.name=function(o,t){const a=fenster(t,o.t0,o.t1,.25,.4);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+470;
   x.save();x.globalAlpha=a;hofText(cx,cy+90,820,560,.85);
@@ -645,7 +658,7 @@ if(T==='zarif'){
   (o.marken||[]).forEach(([tt,txt],i)=>{ls(10);zeileMaske(txt,MAN(600,32),cx+5,cy+330+i*58,40,(t-tt)/.6,i?WEISS:OCKER);ls(0)});
   x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
-  ls(12);zeileMaske(`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`,MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
+  ls(12);zeileMaske((V.teil===0?REIHE:`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`),MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   let fsT=250;x.font=COR(fsT);while(br(V.stadt||'')>W-2*MX-40&&fsT>120){fsT-=6;x.font=COR(fsT)}zeileMaske(V.stadt||'',COR(fsT),W/2,y,fsT*.92,(z-.5)/.9);
   haar(W/2,y+50,240,(z-1)/.7,OCKER,3);ls(10);zeileMaske(V.karte.unter.toUpperCase(),MAN(600,34),W/2+5,y+130,44,(z-1.2)/.7);ls(0);x.restore()};
 }

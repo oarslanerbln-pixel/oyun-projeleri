@@ -6,6 +6,9 @@
 Zwei Themen auf derselben Harmonie (F-Dur, F – Am – Dm – B, 72 bpm), damit jede Folge gleich klingt:
   klavier    ruhiges Klavier: Bass auf Takt 1, gebrochene Akkorde, sparsame Melodie
   streicher  weiche Streicherfläche + leise Celesta-Töne
+  mysterium  dramatisch-geheimnisvoll für Krimi-Geschichten (d-Moll, Dm – B – Gm – A, 80 bpm): tiefe Streicher,
+             pochendes Klavier-Ostinato, sparsame hohe Glocke; `--akzente 0,14.2` setzt tiefe Schläge
+             (mit kurzem Anstieg davor) auf Wendepunkte der Geschichte
 
 `miks` legt die Musik unter die Originalstimme: Die Stimme bleibt Sample für Sample unverändert (kein EQ,
 kein Kompressor, keine Lautstärkeänderung). Die Musik sitzt beim Sprechen `--unter` dB (Standard 16) unter
@@ -87,7 +90,67 @@ def _lege(ziel: np.ndarray, sig: np.ndarray, t: float, pan: float = 0.0) -> None
     ziel[i:i + len(s), 1] += s * (1 + pan) ** 0.5
 
 
-def thema(name: str, sekunden: float, tohum: int = 7) -> np.ndarray:
+M_BPM = 80
+M_AKKORDE = [(38, [50, 53, 57]), (34, [50, 53, 58]), (31, [50, 55, 58]), (33, [49, 52, 57])]  # Dm – B – Gm – A
+M_MOTIV = [(0, 74, 1.5), (1.5, 77, .5), (2, 76, 2), (8, 74, 1.5), (9.5, 70, .5), (10, 69, 3)]
+
+
+def schlag(dauer: float = 2.2) -> np.ndarray:
+    """Tiefer Kino-Schlag: Sinus 62→33 Hz + dumpfes Rauschen, ohne Klick."""
+    n = int(SR * dauer)
+    t = np.arange(n) / SR
+    f = 33 + 29 * np.exp(-t * 9)
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 2.2)
+    rng = np.random.default_rng(5)
+    r = np.convolve(rng.standard_normal(n), np.ones(60) / 60, "same") * np.exp(-t * 7) * 0.6
+    y = (y + r) * np.minimum(1, t / 0.004)
+    return y / np.max(np.abs(y))
+
+
+def anstieg(dauer: float = 1.0) -> np.ndarray:
+    """Weiches Rausch-Crescendo vor einem Schlag."""
+    n = int(SR * dauer)
+    rng = np.random.default_rng(9)
+    r = np.convolve(rng.standard_normal(n), np.ones(30) / 30, "same")
+    return r / np.max(np.abs(r)) * np.linspace(0, 1, n) ** 3
+
+
+def thema_mysterium(sekunden: float, akzente: list[float] | None = None, tohum: int = 11) -> np.ndarray:
+    rng = np.random.default_rng(tohum)
+    n = int(SR * (sekunden + 2.5))
+    m = np.zeros((n, 2))
+    v = 60 / M_BPM
+    takt = 4 * v
+    for b in range(int(np.ceil(sekunden / takt)) + 1):
+        t0 = b * takt
+        bass, akk = M_AKKORDE[b % 4]
+        _lege(m, streicherton(bass, takt, .6, rng), t0, -.2)
+        _lege(m, streicherton(bass - 12, takt, .35, rng), t0, 0)
+        for j, note in enumerate(akk):
+            _lege(m, streicherton(note, takt, .22, rng), t0 + .03 * j, (j - 1) * .5)
+        for i in range(8):  # pochendes Achtel-Ostinato, leise, Betonung auf 1 und 3
+            _lege(m, klavierton(bass + 12, v * .45, .16 if i % 4 == 0 else .08), t0 + i * v / 2, -.1)
+        if b % 4 in (1, 3):
+            for q, note, d in M_MOTIV:
+                if q // 4 == b % 2:
+                    _lege(m, klavierton(note, d * v, .13), t0 + (q % 4) * v, .35)
+    for a in akzente or []:
+        _lege(m, schlag() * .9, a, 0)
+        if a > 1.2:
+            _lege(m, anstieg(1.0) * .25, a - 1.0, .2)
+            _lege(m, anstieg(1.0) * .25, a - 1.0, -.2)
+    for k in range(2):
+        m[:, k] = _hall(m[:, k], laenge=3.2, nass=.32, tohum=3 + k)
+    m = m[: int(SR * sekunden)]
+    ein, aus = int(SR * .4), int(SR * 2.0)
+    m[:ein] *= np.linspace(0, 1, ein)[:, None]
+    m[-aus:] *= np.linspace(1, 0, aus)[:, None] ** 1.5
+    return m / (np.max(np.abs(m)) + 1e-9) * 0.5
+
+
+def thema(name: str, sekunden: float, tohum: int = 7, akzente: list[float] | None = None) -> np.ndarray:
+    if name == "mysterium":
+        return thema_mysterium(sekunden, akzente)
     rng = np.random.default_rng(tohum)
     n = int(SR * (sekunden + 2.5))
     m = np.zeros((n, 2))
@@ -141,13 +204,13 @@ def sprech_huelle(st: np.ndarray, sr: int, esik_db: float = -40.0) -> np.ndarray
     return np.clip(np.convolve(g, np.ones(w) / w, "same"), 0, 1)
 
 
-def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float = 5.0) -> dict:
+def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float = 5.0, akzente: list[float] | None = None) -> dict:
     st, sr = sf.read(stimme_wav, dtype="float64", always_2d=True)
     if st.shape[1] == 1:
         st = np.repeat(st, 2, axis=1)
     global SR
     SR = sr
-    mu = thema(name, len(st) / sr + 0.01)[: len(st)]
+    mu = thema(name, len(st) / sr + 0.01, akzente=akzente)[: len(st)]
     huelle = sprech_huelle(st, sr)
     sprech = huelle > .5
     v_rms = np.sqrt(np.mean(st[sprech] ** 2))
@@ -172,11 +235,12 @@ def main(argv: list[str] | None = None) -> int:
     a = alt.add_parser("ornek"); a.add_argument("thema"); a.add_argument("sekunden", type=float); a.add_argument("aus")
     a = alt.add_parser("miks"); a.add_argument("stimme"); a.add_argument("thema"); a.add_argument("aus")
     a.add_argument("--unter", type=float, default=16.0); a.add_argument("--pause", type=float, default=5.0)
+    a.add_argument("--akzente", default="", help="Zeitpunkte für tiefe Schläge, z. B. 0,14.2 (nur mysterium)")
     g = ap.parse_args(argv)
     if g.cmd == "ornek":
         sf.write(g.aus, thema(g.thema, g.sekunden), SR, subtype="PCM_24")
     else:
-        print(miks(g.stimme, g.thema, g.aus, g.unter, g.pause))
+        print(miks(g.stimme, g.thema, g.aus, g.unter, g.pause, [float(v) for v in g.akzente.split(',') if v]))
     return 0
 
 

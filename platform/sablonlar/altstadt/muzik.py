@@ -204,7 +204,8 @@ def sprech_huelle(st: np.ndarray, sr: int, esik_db: float = -40.0) -> np.ndarray
     return np.clip(np.convolve(g, np.ones(w) / w, "same"), 0, 1)
 
 
-def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float = 5.0, akzente: list[float] | None = None) -> dict:
+def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float = 5.0, akzente: list[float] | None = None,
+         stille: list[tuple[float, float]] | None = None) -> dict:
     st, sr = sf.read(stimme_wav, dtype="float64", always_2d=True)
     if st.shape[1] == 1:
         st = np.repeat(st, 2, axis=1)
@@ -217,6 +218,9 @@ def miks(stimme_wav: str, name: str, aus: str, unter: float = 16.0, pause: float
     m_rms = np.sqrt(np.mean(mu ** 2))
     ziel = v_rms * 10 ** (-unter / 20)
     gain = ziel / m_rms * (huelle + (1 - huelle) * 10 ** (pause / 20))
+    for a0, a1 in stille or []:  # Musik weg, wo im Rohvideo selbst gesungen/Musik eingespielt wird
+        tt = np.arange(len(gain)) / sr
+        gain *= np.clip(np.maximum(a0 - tt, tt - a1) / 0.4, 0, 1)
     mu = mu * gain[:, None]
     summe = st + mu
     spitze = np.max(np.abs(summe))
@@ -236,11 +240,13 @@ def main(argv: list[str] | None = None) -> int:
     a = alt.add_parser("miks"); a.add_argument("stimme"); a.add_argument("thema"); a.add_argument("aus")
     a.add_argument("--unter", type=float, default=16.0); a.add_argument("--pause", type=float, default=5.0)
     a.add_argument("--akzente", default="", help="Zeitpunkte für tiefe Schläge, z. B. 0,14.2 (nur mysterium)")
+    a.add_argument("--stille", default="", help="Bereiche ohne Musik, z. B. 17.6-19.9,30-31 (weiche Blenden 0,4 s)")
     g = ap.parse_args(argv)
     if g.cmd == "ornek":
         sf.write(g.aus, thema(g.thema, g.sekunden), SR, subtype="PCM_24")
     else:
-        print(miks(g.stimme, g.thema, g.aus, g.unter, g.pause, [float(v) for v in g.akzente.split(',') if v]))
+        print(miks(g.stimme, g.thema, g.aus, g.unter, g.pause, [float(v) for v in g.akzente.split(',') if v],
+                   [tuple(map(float, b.split('-'))) for b in g.stille.split(',') if b]))
     return 0
 
 

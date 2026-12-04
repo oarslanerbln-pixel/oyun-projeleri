@@ -64,6 +64,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `uploads/hearth/` | Kullanıcı yüklemeleri (ID adlı); açıklamaları `.notes/inputs.md` |
 | `altstadt/wetzlar/` | Deutsche Altstädte Teil 1 (Zarif-Typo, Vorlage `platform/sablonlar/altstadt/`), Teslim in `teslim/` |
 | `altstadt/quedlinburg/` | Deutsche Altstädte Teil 2 Quedlinburg (Szenen zahl/macht/siegel), Teslim in `teslim/`, DEVIR |
+| `altstadt/quedlinburg-domschatz/` | Domschatz-Testreel für Guide-Verkauf (ohne Teil-Nr., Szene namenszeile, Musik mysterium), Teslim in `teslim/`, DEVIR |
 | `hoteltipps/novotel-zeytinburnu/` | Hoteltipps Teil 1 Novotel Istanbul Zeytinburnu (Altstadt-Vorlage, `"reihe":"HOTELTIPPS"`, Szenen hook/hotel/liste/weg), Teslim in `teslim/`, DEVIR |
 | `altstadt/monschau/` | Deutsche Altstädte Teil 3 Monschau (Szenen handel/stoff/uhr), Teslim in `teslim/`, DEVIR |
 | `altstadt/hattingen/` | Deutsche Altstädte Teil 5 Hattingen (Szenen kontrast/buegeleisen/ruhrkarte), Teslim in `teslim/`, DEVIR |

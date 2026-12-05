@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fontlar/fontlar.css"><style>
+/* Bindirme "buzlu cam" sayfası (Ebru Albarosa Selimiye'den, 2026-12-01). render(t) -> şeffaf kare.
+   Gerçek buzlu cam: bindirme.py ikinci geçişte ?mask=1 ile cam alanlarını beyaz çizer, ffmpeg o alanda videoyu bulanıklaştırır.
+   Renkler PRESET.renk'ten CSS değişkeni olarak gelir; yazı tipi takımı PRESET.yazitipi: A Fraunces+Manrope, B Plus Jakarta, C Marcellus+Manrope. */
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1440px;height:2560px;overflow:hidden;background:transparent}
+.abs{position:absolute}
+:root{--fil:#FBF7F0;--kum:#E9DCC6;--cam:rgba(78,64,50,.34);--cizgi:rgba(251,247,240,.30);--golge:40,30,20;--T:'Fraunces';--B:'Manrope';--tw:300}
+.fB{--T:'Plus Jakarta Sans';--B:'Plus Jakarta Sans';--tw:400}
+.fC{--T:'Marcellus';--B:'Manrope';--tw:400}
+.g{background:var(--cam);backdrop-filter:blur(28px) saturate(110%);border:1px solid var(--cizgi)}
+.ts{text-shadow:0 1px 3px rgba(var(--golge),.30),0 0 16px rgba(var(--golge),.18)}
+.soft{position:absolute;background:rgba(50,38,28,.26);filter:blur(80px);border-radius:50%}
+.tag{display:inline-flex;align-items:center;gap:14px;border-radius:999px;padding:12px 26px;color:var(--fil);font:400 25px var(--B);letter-spacing:.24em;text-transform:uppercase}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--kum);display:block}
+.title{left:110px;top:330px;color:var(--fil)}
+.title h1{font:var(--tw) 84px/1.05 var(--T);margin-top:30px;letter-spacing:-.005em}
+.title h1 em{font-style:italic;color:var(--kum)}
+.fB .title h1 em,.fC .title h1 em{font-style:normal}
+.title p{font:300 33px var(--B);margin-top:16px;opacity:.95}
+.card{left:110px;top:330px;width:620px;border-radius:30px;padding:34px 38px 18px;color:var(--fil)}
+.card .k{font:400 23px var(--B);letter-spacing:.24em;text-transform:uppercase;color:var(--kum);display:flex;align-items:center;gap:12px}
+.card .k i{width:8px;height:8px;border-radius:50%;background:var(--kum);display:block}
+.card .n{font:var(--tw) 92px/1 var(--T);margin:16px 0 18px;letter-spacing:-.01em}
+.card .n small{font:300 32px var(--B);margin-left:12px;letter-spacing:0;opacity:.9}
+.card .r{display:flex;justify-content:space-between;font:300 31px var(--B);padding:16px 0;border-top:1px solid var(--cizgi)}
+.card .r b{font-weight:500}
+.card .q{font:var(--tw) 42px/1.3 var(--T);padding:14px 0 18px}
+.card .q em{color:var(--kum);font-style:italic}
+.vurgu{left:0;right:0;top:330px;text-align:center;color:var(--fil)}
+.vurgu .box{display:inline-block;border-radius:30px;padding:34px 56px 30px}
+.vurgu h2{font:var(--tw) 84px/1 var(--T);margin:16px 0 14px}
+.vurgu h2 em{font-style:italic;color:var(--kum)}.fB .vurgu h2 em,.fC .vurgu h2 em{font-style:normal}
+.vurgu p{font:300 31px var(--B);opacity:.95}
+.cta{left:0;right:0;top:340px;text-align:center}
+.cta .box{display:inline-flex;align-items:center;gap:18px;border-radius:999px;padding:20px 38px 20px 30px;color:var(--fil);font:400 38px var(--B)}
+.cta .pin{display:block;margin-top:22px;color:var(--fil);font:300 30px var(--B);letter-spacing:.2em;text-transform:uppercase}
+#sub{left:0;right:0;top:1600px;text-align:center}
+#sub .box{display:inline-block;border-radius:22px;padding:14px 30px 17px;font:400 46px/1.3 var(--B);color:var(--fil);white-space:nowrap}
+#sub .box span{opacity:.62}#sub .box span.on{opacity:1}
+/* maske modu: yalnız cam alanları beyaz */
+body.mask .g{background:#fff!important;backdrop-filter:none;border-color:#fff}
+body.mask .g *, body.mask .ts:not(.g), body.mask .soft, body.mask .nm{visibility:hidden}
+body.mask .g{color:transparent}
+</style></head><body><div id="R"></div><script>
+// Sahne tipleri (VERI.sahneler[], her biri t0/t1; metinlerde <em> vurgu olur):
+//  baslik {etiket, baslik, alt}            sol üstte etiket + büyük başlık (Selimiye açılışı)
+//  kart   {etiket, sayi, birim, satirlar:[[sol,sag],...], w}   bilgi kartı
+//  vurgu  {ikon:"lale"|"", baslik, alt}   ortada cam kutu
+//  not    {etiket, metin, w}              rivayet / alıntı kartı
+//  cta    {metin, ikon:"kaydet"|"", alt}  kapanış çağrısı
+// Konum: her sahnede "top"/"left" (px) verilebilir; varsayılan güvenli alan üstü (330).
+// Altyazı: VERI.altyazi = [{t0,t1,w:[{w,t0},...]}] kelime kelime aydınlanır.
+const P=window.PRESET||{},V=window.VERI||{},q=new URLSearchParams(location.search);
+document.body.className='f'+(V.yazitipi||P.yazitipi||'A')+(q.get('mask')?' mask':'');
+const R=Object.assign({},P.renk||{},V.renk||{});for(const k in R)document.documentElement.style.setProperty('--'+k,R[k]);
+const VURGU=R.kum||'#E9DCC6';
+const IKON={lale:s=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" style="transform:rotate(180deg)"><g fill="none" stroke="${VURGU}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 40c-9 0-15-7-15-17 0-5 1-10 3-13l6 6 6-10 6 10 6-6c2 3 3 8 3 13 0 10-6 17-15 17z"/><path d="M32 40v18M32 54c-4-6-10-8-15-8M32 50c4-5 9-6 13-6"/></g></svg>`,
+ kaydet:()=>`<svg width="34" height="34" viewBox="0 0 24 24"><path fill="none" stroke="${R.fil||'#FBF7F0'}" stroke-width="1.6" stroke-linejoin="round" d="M6.5 3.5h11v17l-5.5-3.6-5.5 3.6z"/></svg>`};
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-cl(x),3);
+const env=(t,a,b,i=.6,o=.4)=>t<a||t>b?0:Math.min(eo((t-a)/i),eo((b-t)/o));
+const box=(h,v,dy=26)=>v<=0?'':`<div style="opacity:${v.toFixed(3)};transform:translateY(${((1-v)*dy).toFixed(1)}px)">${h}</div>`;
+const yer=o=>{const s=[];if(o.top!=null)s.push(`top:${o.top}px`);if(o.left!=null)s.push(`left:${o.left}px`);if(o.w)s.push(`width:${o.w}px`);return s.length?` style="${s.join(';')}"`:''};
+const T={
+ baslik:o=>`<div class="soft nm" style="left:40px;top:${(o.top||330)+70}px;width:900px;height:260px"></div><div class="abs title"${yer(o)}><span class="tag g"><i></i>${o.etiket}</span><h1 class="ts">${o.baslik}</h1>${o.alt?`<p class="ts">${o.alt}</p>`:''}</div>`,
+ kart:o=>`<div class="abs card g ts"${yer(o)}><div class="k"><i></i>${o.etiket}</div><div class="n">${o.sayi}${o.birim?`<small>${o.birim}</small>`:''}</div>${(o.satirlar||[]).map(([a,b])=>`<div class="r"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`,
+ vurgu:o=>`<div class="abs vurgu"${yer(o)}><div class="box g ts">${o.ikon&&IKON[o.ikon]?IKON[o.ikon](70):''}<h2>${o.baslik}</h2>${o.alt?`<p>${o.alt}</p>`:''}</div></div>`,
+ not:o=>`<div class="abs card g ts"${yer(Object.assign({w:700},o))}><div class="k"><i></i>${o.etiket}</div><div class="q">${o.metin}</div></div>`,
+ cta:o=>`<div class="abs cta"${yer(o)}><div class="box g ts">${o.ikon&&IKON[o.ikon]?IKON[o.ikon]():''}${o.metin}</div>${o.alt?`<span class="pin ts">${o.alt}</span>`:''}</div>`,
+};
+let SUB=V.altyazi||[];window.setData=d=>{SUB=d};
+const K=(V.sahneler||[]).map(o=>{if(!T[o.tip])throw new Error('bilinmeyen sahne tipi: '+o.tip);return {a:o.t0,b:o.t1,f:()=>T[o.tip](o)}});
+window.render=t=>{let h='';
+ for(const k of K){const v=env(t,k.a,k.b);if(v>0)h+=box(k.f(),v)}
+ const c=SUB.find(c=>t>=c.t0&&t<c.t1);
+ if(c){const v=env(t,c.t0,c.t1,.16,.12);const sp=c.w.map(x=>`<span class="${t>=x.t0-.03?'on':''}">${x.w}</span>`).join(' ');
+  h+=`<div class="abs" id="sub" style="opacity:${v.toFixed(3)};transform:translateY(${((1-v)*14).toFixed(1)}px)"><div class="box g ts">${sp}</div></div>`}
+ document.getElementById('R').innerHTML=h};
+window.hazir=true;
+</script></body></html>

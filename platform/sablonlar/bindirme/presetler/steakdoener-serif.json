@@ -1,0 +1,45 @@
+{
+ "ad": "steakdoener-serif",
+ "aciklama": "Kutusuz beyaz Playfair kursiv + yumuşak koyulaştırma, büyük kanca, kelime kelime altyazı. Atilla'nın kendi altın/kutu görünümünden ayrı.",
+ "musteri": "Steak Döner Germering (@steak_doner)",
+ "kaynak": "/mnt/project-files/steakdoener/ (2026-12-01)",
+ "motor": "lounge",
+ "yazi": "golge",
+ "renk": {
+  "vurgu": "#D9BF8A",
+  "kart": "18,15,13",
+  "koyu": "#2E0E16"
+ },
+ "altyazi": {
+  "mod": "kelime",
+  "px": 56,
+  "lh": 72,
+  "y": 1935,
+  "maxw": 1080
+ },
+ "ses": {
+  "muzik": null
+ },
+ "anzeige": false,
+ "notlar": [
+  "Kutu yok, altın yok, büyük harf yok (Atilla).",
+  "Kanca 150 px; Collab ve 'Anzeige' yok, yalnız @steak_doner hesabında."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet",
+ "fontlar": [
+  "500 40px Int",
+  "300 40px Int",
+  "400 40px Int",
+  "italic 500 40px Corm",
+  "italic 600 40px Corm",
+  "600 40px Play",
+  "italic 400 40px Play",
+  "italic 500 40px Play",
+  "italic 600 40px Play"
+ ]
+}

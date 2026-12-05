@@ -1,0 +1,45 @@
+{
+ "ad": "gastro",
+ "aciklama": "Restoran/gastro reel: buzlu lacivert kart + ince şampanya kenar, Inter etiket, Playfair başlık, altın Cormorant alt satır, blok altyazı.",
+ "musteri": "Brudis Döner (gastro şablonu)",
+ "kaynak": "/mnt/project-files/brudis/ (2026-11)",
+ "motor": "lounge",
+ "yazi": "kart",
+ "renk": {
+  "vurgu": "#D9BF8A",
+  "kart": "9,13,24",
+  "koyu": "#090D18"
+ },
+ "altyazi": {
+  "mod": "blok",
+  "px": 46,
+  "lh": 62,
+  "y": 1935,
+  "maxw": 1060
+ },
+ "ses": {
+  "muzik": null
+ },
+ "anzeige": false,
+ "notlar": [
+  "Atilla'nın sesi değişmez.",
+  "Güllüoğlu MUC ve Mama's Kantine aynı aileden."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet",
+ "fontlar": [
+  "500 40px Int",
+  "300 40px Int",
+  "400 40px Int",
+  "italic 500 40px Corm",
+  "italic 600 40px Corm",
+  "600 40px Play",
+  "italic 400 40px Play",
+  "italic 500 40px Play",
+  "italic 600 40px Play"
+ ]
+}

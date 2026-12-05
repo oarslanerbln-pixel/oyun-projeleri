@@ -1,0 +1,65 @@
+{
+ "preset": "gastro",
+ "sure": 12,
+ "altyaziBitis": 9,
+ "altyazi": [
+  [
+   0.3,
+   2.6,
+   "Heute zeige ich euch etwas"
+  ],
+  [
+   4.2,
+   7.5,
+   "Das ist ein Beispiel."
+  ]
+ ],
+ "sahneler": [
+  {
+   "tip": "kanca",
+   "t0": 0,
+   "t1": 3.8,
+   "satirlar": [
+    "Ein großer Hook",
+    "die zweite Zeile"
+   ],
+   "etiket": "NUR HEUTE"
+  },
+  {
+   "tip": "liste",
+   "t0": 4,
+   "t1": 7.5,
+   "etiket": "WAS ES GIBT",
+   "ogeler": [
+    [
+     "Erstens",
+     4.3
+    ],
+    [
+     "Zweitens",
+     4.9
+    ],
+    [
+     "Drittens",
+     5.5
+    ]
+   ]
+  },
+  {
+   "tip": "etiket",
+   "t0": 7.5,
+   "t1": 9.2,
+   "metin": "BERLIN · MITTE",
+   "alt": "Musterstraße 1"
+  },
+  {
+   "tip": "kapanis",
+   "t0": 9.15,
+   "ad": "Markenname",
+   "slogan": "DER SLOGAN",
+   "adres": "Musterstraße 1",
+   "takip": "FOLGT",
+   "handle": "@beispiel"
+  }
+ ]
+}

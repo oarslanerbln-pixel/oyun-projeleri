@@ -1,0 +1,25 @@
+{
+ "ad": "zarif",
+ "aciklama": "Deutsche Altstädte serisi: Zarif tipografi (Cormorant kursiv + Manrope), kutusuz yumuşak koyulaştırma, harita + sahne animasyonları, yaylı çalgı 16 dB altta.",
+ "musteri": "Atilla (Deutsche Altstädte)",
+ "kaynak": "repo platform/sablonlar/altstadt (#84–#91)",
+ "motor": "altstadt",
+ "veri_varsayilan": {
+  "stil": "M",
+  "typo": "zarif"
+ },
+ "ses": {
+  "muzik": "streicher",
+  "unter_db": 16
+ },
+ "notlar": [
+  "Sahneler ve kapak altstadt/katman.html + typo.js'de; veri.json biçimi altstadt/<şehir>/veri.json.",
+  "Kapak yazısı alt bölgede (alt %22'nin hemen üstü)."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet"
+}

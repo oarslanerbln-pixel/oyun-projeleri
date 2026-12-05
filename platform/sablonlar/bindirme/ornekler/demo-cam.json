@@ -1,0 +1,83 @@
+{
+ "preset": "buzlu-cam",
+ "sure": 12,
+ "altyazi": [
+  {
+   "t0": 0.3,
+   "t1": 2.6,
+   "w": [
+    {
+     "w": "Bugün",
+     "t0": 0.3
+    },
+    {
+     "w": "size",
+     "t0": 0.8
+    },
+    {
+     "w": "bir",
+     "t0": 1.1
+    },
+    {
+     "w": "yer",
+     "t0": 1.3
+    },
+    {
+     "w": "göstereceğim",
+     "t0": 1.6
+    }
+   ]
+  }
+ ],
+ "sahneler": [
+  {
+   "tip": "baslik",
+   "t0": 0.3,
+   "t1": 3.8,
+   "etiket": "Şehir · 1500",
+   "baslik": "Örnek <em>Yapı</em>",
+   "alt": "kısa bir alt satır"
+  },
+  {
+   "tip": "kart",
+   "t0": 4,
+   "t1": 6.5,
+   "etiket": "Kubbe",
+   "sayi": "~30",
+   "birim": "metre",
+   "satirlar": [
+    [
+     "Ayak",
+     "8"
+    ],
+    [
+     "Minare",
+     "4"
+    ]
+   ]
+  },
+  {
+   "tip": "vurgu",
+   "t0": 6.6,
+   "t1": 8.5,
+   "ikon": "lale",
+   "baslik": "Bir <em>Ayrıntı</em>",
+   "alt": "nerede olduğu"
+  },
+  {
+   "tip": "not",
+   "t0": 8.6,
+   "t1": 10,
+   "etiket": "Rivayet",
+   "metin": "Kısa bir hikâye, <em>vurgulu</em> bir yerle."
+  },
+  {
+   "tip": "cta",
+   "t0": 10.1,
+   "t1": 12,
+   "ikon": "kaydet",
+   "metin": "Rotan için kaydet",
+   "alt": "Yer · Şehir"
+  }
+ ]
+}

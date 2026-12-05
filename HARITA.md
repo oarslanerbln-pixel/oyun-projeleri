@@ -66,6 +66,7 @@ Thread'ler klasör taramak ve geçmiş okumak yerine buradan başlar. Yalnız ih
 | `altstadt/quedlinburg/` | Deutsche Altstädte Teil 2 Quedlinburg (Szenen zahl/macht/siegel), Teslim in `teslim/`, DEVIR |
 | `altstadt/quedlinburg-domschatz/` | Domschatz-Testreel für Guide-Verkauf (ohne Teil-Nr., Szene namenszeile, Musik mysterium), Teslim in `teslim/`, DEVIR |
 | `altstadt/hann-muenden-eisenbarth/` | Doktor-Eisenbarth-Story für Guide-Verkauf (ohne Teil-Nr., Musik mysterium mit `--stille` an der Liedstelle), Teslim in `teslim/`, DEVIR |
+| `altstadt/ulcinj/` | Ulcinj (Montenegro), osmanische Altstadt, Korsaren-Story (ohne Teil-Nr., Reihe „Altstädte mit Geschichte“, Montenegro-Karte, Musik `mehter`), Teslim + caption.txt in `teslim/`, DEVIR |
 | `hoteltipps/novotel-zeytinburnu/` | Hoteltipps Teil 1 Novotel Istanbul Zeytinburnu (Altstadt-Vorlage, `"reihe":"HOTELTIPPS"`, Szenen hook/hotel/liste/weg), Teslim in `teslim/`, DEVIR |
 | `altstadt/monschau/` | Deutsche Altstädte Teil 3 Monschau (Szenen handel/stoff/uhr), Teslim in `teslim/`, DEVIR |
 | `altstadt/hattingen/` | Deutsche Altstädte Teil 5 Hattingen (Szenen kontrast/buegeleisen/ruhrkarte), Teslim in `teslim/`, DEVIR |

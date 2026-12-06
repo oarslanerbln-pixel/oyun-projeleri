@@ -679,5 +679,24 @@ if(T==='zarif'){
   ls(12);zeileMaske((V.teil===0?REIHE:`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`),MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   let fsT=250;x.font=COR(fsT);while(br(V.stadt||'')>W-2*MX-40&&fsT>120){fsT-=6;x.font=COR(fsT)}zeileMaske(V.stadt||'',COR(fsT),W/2,y,fsT*.92,(z-.5)/.9);
   haar(W/2,y+50,240,(z-1)/.7,OCKER,3);ls(10);zeileMaske(V.karte.unter.toUpperCase(),MAN(600,34),W/2+5,y+130,44,(z-1.2)/.7);ls(0);x.restore()};
+ // ---------- Einmauern: Rundbogenfenster wird Reihe für Reihe zugemauert, Jahr 1 → Jahr 2 (Trier, Simeon 1030–1035) ----------
+ EXTRA.einmauern=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=o.x||W/2,cy=o.y||SAFE_T+560,bw=o.bw||200,bh=o.bh||300;
+  x.save();x.globalAlpha=a;hofText(cx,cy+120,900,980,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-bh-150,40,z/.6,OCKER);ls(0)}
+  const top=cy-bh+bw,bog=[];bog.push([cx-bw,cy+bh]);for(let k=0;k<=36;k++){const w=Math.PI+k/36*Math.PI;bog.push([cx+Math.cos(w)*bw,top+Math.sin(w)*bw])}bog.push([cx+bw,cy+bh]);
+  // Bogen und Laibung
+  zug(bog,z/1.1,6,'rgba(255,255,255,.92)');zug(bog.map(([X,Y])=>[cx+(X-cx)*1.12,Y+(Y-cy)*.06-8]),(z-.25)/1.1,2,'rgba(255,255,255,.4)');
+  // Steine: Reihen von unten, bis o.voll alles zu
+  const voll=(o.voll||o.t0+4)-o.t0,rh=44,n=Math.ceil((2*bh)/rh),dt=(voll-.6)/n;
+  x.save();x.beginPath();x.moveTo(bog[0][0],bog[0][1]);bog.forEach(([X,Y])=>x.lineTo(X,Y));x.closePath();x.clip();
+  for(let r=0;r<n;r++){const Y=cy+bh-(r+1)*rh,off=r%2?bw*.0+50:0;for(let X=cx-bw-100+off;X<cx+bw;X+=100){const q=cl((z-.6-r*dt-((X-cx+bw)/(2*bw))*dt*.8)/.35);if(q<=0)continue;
+    x.save();x.globalAlpha*=q;const yy=Y-(1-eo(q))*40;x.fillStyle='rgba(18,22,30,.88)';x.fillRect(X+3,yy+3,94,rh-6);x.strokeStyle='rgba(215,180,110,.85)';x.lineWidth=2;x.strokeRect(X+3,yy+3,94,rh-6);x.restore()}}
+  x.restore();
+  // Jahre
+  const jz=o.tj2&&t>=o.tj2?o.j2:o.j1,sw=o.tj2?cl((t-o.tj2)/.5):1;
+  if(jz){x.save();x.globalAlpha*=(o.tj2&&t>=o.tj2?sw:cl(z/.6));zeileMaske(jz,COR(150),cx,cy+bh+170,150,1,OCKER);x.restore()}
+  if(o.z1&&!(o.tz2&&t>=o.tz2))zeileMaske(o.z1,COR(o.gross||96),cx,cy+bh+300,96,(t-(o.tz1||o.t0+.6))/.8);
+  if(o.z2&&o.tz2&&t>=o.tz2)zeileMaske(o.z2,COR(o.gross||96),cx,cy+bh+300,96,(t-o.tz2)/.8);
+  x.restore()};
 }
 })();

@@ -136,7 +136,7 @@ function ort(o,t){const a=fenster(t,o.t0,o.t1,.4,.35);if(a<=0)return;const p=eo(
  x.fillStyle=WEISS;x.textAlign='left';x.fillText(o.metin,X+104-(1-p)*30,y+14);x.restore()}
 
 // ---------- Endkarte ----------
-function ende(t){const e=V.ende;if(!e||t<e.t0)return;const z=t-e.t0,a=cl(z/.45);const cy=SAFE_T+560;
+function ende(t){const e=V.ende;if(!e||t<e.t0)return;const z=t-e.t0,a=cl(z/.45);const cy=e.y||SAFE_T+560;
  x.save();x.globalAlpha=a;x.textAlign='center';glas(W/2-470,cy-330,940,620,36);
  marke(W/2,cy-200,cl(z/1));
  let fsz=170;x.font=SERIF(fsz);while(br(e.zeile)>860&&fsz>90){fsz-=6;x.font=SERIF(fsz)}x.fillStyle=WEISS;auftauchen(e.zeile,W/2,cy+20,(z-.25)/.8,fsz);

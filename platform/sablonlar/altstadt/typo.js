@@ -657,6 +657,24 @@ if(T==='zarif'){
   if(o.z1)zeileMaske(o.z1,COR(o.gross||118),cx,cy+240,110,(t-(o.tz1||o.t0+.4))/.8);
   (o.marken||[]).forEach(([tt,txt],i)=>{ls(10);zeileMaske(txt,MAN(600,32),cx+5,cy+330+i*58,40,(t-tt)/.6,i?WEISS:OCKER);ls(0)});
   x.restore()};
+ // ---------- Korsar: Festung mit Zinnen, Segelschiff läuft aus, zwei Zeilen (Ulcinj, Hotel Pirate) ----------
+ function segler(cx,cy,s,p,col){if(p<=0)return;x.save();x.globalAlpha*=cl(p);x.translate(cx,cy);x.strokeStyle=col;x.lineWidth=3.5;x.lineJoin=x.lineCap='round';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;
+  x.beginPath();x.moveTo(-s*.62,-s*.08);x.quadraticCurveTo(-s*.1,s*.2,s*.62,-s*.1);x.lineTo(s*.48,-s*.08);x.lineTo(-s*.5,-s*.08);x.stroke();
+  x.beginPath();x.moveTo(-s*.05,-s*.08);x.lineTo(-s*.05,-s*.95);x.stroke();
+  x.beginPath();x.moveTo(-s*.5,-s*.22);x.quadraticCurveTo(-s*.05,-s*.5,s*.45,-s*1.02);x.quadraticCurveTo(s*.2,-s*.5,-s*.5,-s*.22);x.stroke();
+  x.beginPath();x.moveTo(-s*.05,-s*.95);x.lineTo(s*.2,-s*.88+Math.sin(p*9)*3);x.lineTo(-s*.05,-s*.81);x.stroke();x.restore()}
+ EXTRA.korsar=function(o,t){const a=fenster(t,o.t0,o.t1,.2,.45);if(a<=0)return;const z=t-o.t0,cx=W/2,cy=o.y||SAFE_T+520,gy=cy-130,gr='rgba(255,255,255,.88)';
+  x.save();x.globalAlpha=a;hofText(cx,cy-20,900,700,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-400,40,z/.6,OCKER);ls(0)}
+  const L=cx-430,F=[[L,gy],[L,gy-150]];for(let i=0;i<5;i++){const X=L+i*44;F.push([X,gy-150],[X,gy-176],[X+22,gy-176],[X+22,gy-150])}
+  F.push([L+220,gy-150],[L+220,gy-230]);for(let i=0;i<3;i++){const X=L+220+i*36;F.push([X,gy-230],[X,gy-256],[X+18,gy-256],[X+18,gy-230])}F.push([L+328,gy-230],[L+328,gy-60],[L+370,gy]);
+  zug(F,z/.9,4,gr);zug([[L+262,gy-150],[L+262,gy-190],[L+286,gy-190],[L+286,gy-150]],(z-.6)/.4,3,OCKER);
+  wellen(cx+40,gy+18,800,z,z/.7,2);
+  const q=eio(cl((z-.4)/((o.t1-o.t0)-.4)));segler(cx-60+q*360,gy+6+Math.sin(z*2.2)*4,120,(z-.4)/.4,OCKER);
+  let fs=o.gross||124;x.font=COR(fs);while(br(o.z1)>W-2*MX-40&&fs>80){fs-=4;x.font=COR(fs)}
+  zeileMaske(o.z1,COR(fs),cx,cy+90,fs,(z-.35)/.8);
+  if(o.z2){let f2=o.gross2||fs;x.font=COR(f2);while(br(o.z2)>W-2*MX-40&&f2>70){f2-=4;x.font=COR(f2)}zeileMaske(o.z2,COR(f2),cx,cy+90+fs*1.02,f2,(t-(o.tz||o.t0+1.9))/.8,OCKER)}
+  haar(cx,cy+90+fs*1.02+(o.z2?60:-fs+60),260,(z-.8)/.8,OCKER,3);x.restore()};
  karteTitel=function(a,z,PY,PH){const y=PY+PH+215;x.save();x.globalAlpha=a*cl((z-.3)/.5);hofText(W/2,y+20,660,300,.55);x.globalAlpha=a;hofText(W/2,SAFE_T+40,520,120,.45);
   ls(12);zeileMaske((V.teil===0?REIHE:`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`),MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   let fsT=250;x.font=COR(fsT);while(br(V.stadt||'')>W-2*MX-40&&fsT>120){fsT-=6;x.font=COR(fsT)}zeileMaske(V.stadt||'',COR(fsT),W/2,y,fsT*.92,(z-.5)/.9);

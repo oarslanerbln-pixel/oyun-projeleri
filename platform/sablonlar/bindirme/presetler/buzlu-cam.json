@@ -1,0 +1,35 @@
+{
+ "ad": "buzlu-cam",
+ "aciklama": "Ebru Albarosa: buzlu cam kartlar (gerçek bulanıklık), videodan alınan kireçtaşı/fildişi/kum renkleri, Fraunces + Manrope, küçük minimal yazı, kelime kelime aydınlanan altyazı.",
+ "musteri": "Ebru Albarosa (@ebrualbarosa)",
+ "kaynak": "/mnt/project-files/ebru-albarosa/selimiye/ (2026-12-01)",
+ "motor": "cam",
+ "yazitipi": "A",
+ "renk": {
+  "fil": "#FBF7F0",
+  "kum": "#E9DCC6",
+  "cam": "rgba(78,64,50,.34)",
+  "cizgi": "rgba(251,247,240,.30)"
+ },
+ "cam": {
+  "bulaniklik": 28
+ },
+ "cikti": {
+  "boyut": "1080x1920"
+ },
+ "ses": {
+  "muzik": null
+ },
+ "anzeige": false,
+ "notlar": [
+  "Renkleri her videoda o videodan al (renk bloğunu veri.json'da ez).",
+  "Reddedilenler: koyu+altın+Cormorant, tam genişlik bant, büyük/renkli 'Lale'.",
+  "Türkçe; ses ve müzik değişmez."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet"
+}

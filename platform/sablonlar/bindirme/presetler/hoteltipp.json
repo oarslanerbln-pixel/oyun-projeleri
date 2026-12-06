@@ -1,0 +1,25 @@
+{
+ "ad": "hoteltipp",
+ "aciklama": "Hoteltipps serisi: Altstadt zarif görünümü + 'HOTELTIPPS · Nº' etiketi, otel sahneleri (hook/hotel/liste/weg).",
+ "musteri": "Atilla (Hoteltipps)",
+ "kaynak": "/mnt/project-files/hoteltipps/novotel-zeytinburnu/veri-gold.json (#92)",
+ "motor": "altstadt",
+ "veri_varsayilan": {
+  "stil": "M",
+  "typo": "zarif",
+  "reihe": "HOTELTIPPS"
+ },
+ "ses": {
+  "muzik": "streicher",
+  "unter_db": 16
+ },
+ "notlar": [
+  "Otel mavisi gibi marka rengi denendi, reddedildi (deniz/gökyüzünde kayboluyor): altın kalır."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet"
+}

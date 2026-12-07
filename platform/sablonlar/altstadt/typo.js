@@ -279,7 +279,7 @@ if(T==='zarif'){
 
  // ---------- Spruch: kurzer Merksatz, Cormorant groß, Ocker-Haarlinie ----------
  EXTRA.spruch=function(o,t){const a=fenster(t,o.t0,o.t1,.25,.45);if(a<=0)return;const z=t-o.t0,y=o.y||SAFE_T+520;
-  x.save();x.globalAlpha=a;hofText(W/2,y-40,620,360,.6);
+  x.save();x.globalAlpha=a;hofText(W/2,y-40,620,360,o.hof||.6);
   if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,y-190,40,z/.6,OCKER);ls(0)}
   (o.zeilen||[]).forEach((l,i)=>zeileMaske(l,COR(o.gross||150),W/2,y+i*(o.gross||150)*1.02,140,(z-.12-i*.18)/.8,i===(o.zeilen.length-1)?OCKER:WEISS));
   haar(W/2,y+(o.zeilen.length-1)*(o.gross||150)*1.02+60,260,(z-.6)/.8,OCKER,3);x.restore()};
@@ -679,5 +679,53 @@ if(T==='zarif'){
   ls(12);zeileMaske((V.teil===0?REIHE:`${REIHE}  ·  Nº ${String(V.teil||1).padStart(2,'0')}`),MAN(600,30),W/2+6,SAFE_T+50,40,(z-.3)/.6,OCKER);ls(0);
   let fsT=250;x.font=COR(fsT);while(br(V.stadt||'')>W-2*MX-40&&fsT>120){fsT-=6;x.font=COR(fsT)}zeileMaske(V.stadt||'',COR(fsT),W/2,y,fsT*.92,(z-.5)/.9);
   haar(W/2,y+50,240,(z-1)/.7,OCKER,3);ls(10);zeileMaske(V.karte.unter.toUpperCase(),MAN(600,34),W/2+5,y+130,44,(z-1.2)/.7);ls(0);x.restore()};
+ // ---------- Einmauern: Rundbogenfenster wird Reihe für Reihe zugemauert, Jahr 1 → Jahr 2 (Trier, Simeon 1030–1035) ----------
+ EXTRA.einmauern=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=o.x||W/2,cy=o.y||SAFE_T+560,bw=o.bw||200,bh=o.bh||300;
+  x.save();x.globalAlpha=a;hofText(cx,cy+120,900,980,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-bh-150,40,z/.6,OCKER);ls(0)}
+  const top=cy-bh+bw,bog=[];bog.push([cx-bw,cy+bh]);for(let k=0;k<=36;k++){const w=Math.PI+k/36*Math.PI;bog.push([cx+Math.cos(w)*bw,top+Math.sin(w)*bw])}bog.push([cx+bw,cy+bh]);
+  // Bogen und Laibung
+  zug(bog,z/1.1,6,'rgba(255,255,255,.92)');zug(bog.map(([X,Y])=>[cx+(X-cx)*1.12,Y+(Y-cy)*.06-8]),(z-.25)/1.1,2,'rgba(255,255,255,.4)');
+  // Steine: Reihen von unten, bis o.voll alles zu
+  const voll=(o.voll||o.t0+4)-o.t0,rh=44,n=Math.ceil((2*bh)/rh),dt=(voll-.6)/n;
+  x.save();x.beginPath();x.moveTo(bog[0][0],bog[0][1]);bog.forEach(([X,Y])=>x.lineTo(X,Y));x.closePath();x.clip();
+  for(let r=0;r<n;r++){const Y=cy+bh-(r+1)*rh,off=r%2?bw*.0+50:0;for(let X=cx-bw-100+off;X<cx+bw;X+=100){const q=cl((z-.6-r*dt-((X-cx+bw)/(2*bw))*dt*.8)/.35);if(q<=0)continue;
+    x.save();x.globalAlpha*=q;const yy=Y-(1-eo(q))*40;x.fillStyle='rgba(18,22,30,.88)';x.fillRect(X+3,yy+3,94,rh-6);x.strokeStyle='rgba(215,180,110,.85)';x.lineWidth=2;x.strokeRect(X+3,yy+3,94,rh-6);x.restore()}}
+  x.restore();
+  // Jahre
+  const jz=o.tj2&&t>=o.tj2?o.j2:o.j1,sw=o.tj2?cl((t-o.tj2)/.5):1;
+  if(jz){x.save();x.globalAlpha*=(o.tj2&&t>=o.tj2?sw:cl(z/.6));zeileMaske(jz,COR(150),cx,cy+bh+170,150,1,OCKER);x.restore()}
+  if(o.z1&&!(o.tz2&&t>=o.tz2))zeileMaske(o.z1,COR(o.gross||96),cx,cy+bh+300,96,(t-(o.tz1||o.t0+.6))/.8);
+  if(o.z2&&o.tz2&&t>=o.tz2)zeileMaske(o.z2,COR(o.gross||96),cx,cy+bh+300,96,(t-o.tz2)/.8);
+  x.restore()};
+ // ---------- Jahresplan (Altstadt-Guide 2027): Monatsleiste, Monat + Stadt groß, Bundesland klein ----------
+ const MONK=['J','F','M','A','M','J','J','A','S','O','N','D'],MONL=['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
+ function monatsleiste(cy,nr,z,bis){const sp=96,x0=W/2-sp*5.5;
+  for(let i=0;i<12;i++){const q=cl((z-i*.035)/.35);if(q<=0)continue;const X=x0+i*sp,akt=i+1===nr,voll=i+1<=bis;
+   x.save();x.globalAlpha*=q;x.textAlign='center';x.font=MAN(akt?800:700,akt?46:36);x.fillStyle=akt||voll?OCKER:'rgba(255,255,255,.6)';weich(()=>x.fillText(MONK[i],X,cy),.7);
+   x.beginPath();x.arc(X,cy+36,akt?8:6,0,7);if(akt||voll){x.fillStyle=OCKER;x.fill()}else{x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke()}
+   if(akt){const r=eo(cl((z-.2)/.6));x.strokeStyle=OCKER;x.lineWidth=2.5;x.globalAlpha*=r;x.beginPath();x.arc(X,cy+36,14+10*(1-r),0,7);x.stroke()}
+   x.restore()}}
+ // {tip:'monat', t0,t1, nr:1..12, monat:'Januar', stadt:'Aachen', land:'Nordrhein-Westfalen', y}
+ EXTRA.monat=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.35);if(a<=0)return;const z=t-o.t0,y=o.y||1560;
+  x.save();x.globalAlpha=a;hofText(W/2,y-80,720,460,.82);
+  monatsleiste(y-340,o.nr,z,o.nr-1);
+  zeileMaske(o.monat,COR(o.mgross||112),W/2,y-170,110,(z-.15)/.7,OCKER);
+  zeileMaske(o.stadt,COR(o.gross||200),W/2,y+20,190,(z-.3)/.8,WEISS);
+  haar(W/2,y+78,260,(z-.6)/.7,OCKER,3);
+  if(o.land){ls(10);zeileMaske(o.land.toUpperCase(),MAN(600,34),W/2+5,y+150,44,(z-.8)/.7,'rgba(255,255,255,.92)');ls(0)}
+  x.restore()};
+ // Jahresraster 3x4: gefüllte Monate mit Stadt, offene mit „?“ ab tz. {tip:'jahresraster', t0,t1, ust, staedte:[[nr,'Aachen'],...], tz, offen:'TEIL 2', y}
+ EXTRA.jahresraster=function(o,t){const a=fenster(t,o.t0,o.t1,.35,.3);if(a<=0)return;const z=t-o.t0,cy=o.y||1120,cw=400,rh=200,x0=W/2-cw,y0=cy-rh*1.5;
+  x.save();x.globalAlpha=a;hofText(W/2,cy+10,900,640,.85);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),W/2+7,y0-150,40,z/.6,OCKER);ls(0);haar(W/2,y0-122,220,(z-.2)/.7,OCKER,2)}
+  const S=new Map((o.staedte||[]).map(([n,s])=>[n,s]));
+  for(let i=0;i<12;i++){const X=x0+(i%3)*cw,Y=y0+Math.floor(i/3)*rh,st=S.get(i+1),ts=st?o.t0+.25+i*.12:(o.tz||o.t0+2)+(i-6)*.1,q=cl((t-ts)/.45);if(q<=0)continue;
+   ls(6);zeileMaske(MONL[i],MAN(700,30),X+3,Y-40,38,q,st?OCKER:'rgba(255,255,255,.7)');ls(0);
+   if(st){const fs=st.length>9?62:76;zeileMaske(st,COR(fs),X,Y+40,80,(t-ts-.1)/.55,WEISS)}
+   else{x.save();x.globalAlpha*=eo(q);x.setLineDash([8,10]);x.strokeStyle='rgba(255,255,255,.65)';x.lineWidth=2.5;x.beginPath();x.arc(X,Y+18,40,0,7);x.stroke();x.restore();zeileMaske('?',COR(70),X,Y+42,80,(t-ts-.1)/.5,'rgba(255,255,255,.85)')}}
+  if(o.offen&&o.tz){const q=cl((t-o.tz-.7)/.5);if(q>0){x.save();x.globalAlpha*=q;x.font=MAN(700,30);ls(8);const tw=br(o.offen)+70,py=y0+rh*3+45;x.fillStyle=OCKER;rr(W/2-tw/2,py,tw,64,32);x.fill();x.fillStyle='#14203A';x.textAlign='center';x.fillText(o.offen,W/2+4,py+43);ls(0);x.restore()}}
+  x.restore()};
+
 }
 })();

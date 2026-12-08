@@ -1,0 +1,50 @@
+{
+ "ad": "werbung-gastro",
+ "aciklama": "Ücretli gastro reel'i (Atilla'nın hesabında, Werbung/Kooperation): lacivert buzlu kart + şampanya altın, sol üstte güvenli alan içinde 'WERBUNG' hapı, müzik eklenmez, 1080x1920 çıktı, altyazı alt güvenli alanın üstünde.",
+ "musteri": "Milano Vice Berlin (SongPush/WePush kampanyası)",
+ "kaynak": "/mnt/project-files/milano-vice/ (2026-12-08)",
+ "motor": "lounge",
+ "yazi": "kart",
+ "renk": {
+  "vurgu": "#D9BF8A",
+  "kart": "9,13,24",
+  "koyu": "#090D18"
+ },
+ "altyazi": {
+  "mod": "blok",
+  "px": 50,
+  "lh": 66,
+  "y": 1600,
+  "maxw": 980
+ },
+ "ses": {
+  "muzik": null
+ },
+ "anzeige": true,
+ "notlar": [
+  "Güvenli alan 1080x1920: üst 270, alt 670, sol 65, sağ ~140 px -> 1440 tuvalde üst 360, alt 893 (içerik y<=1667), kartlar w<=1040.",
+  "WERBUNG hapı: {'tip':'anzeige','metin':'WERBUNG','x':110,'y':372}.",
+  "Videoda müzik varsa (konuşma araları sessiz değil) müzik ekleme; ses yalnız -14 LUFS'a normalize edilir.",
+  "Kampanya kuralları: 'beste/leckerste' yok, başka marka/creator yok, platform adı yok, 'Folgt mir' yok -> kapanis sahnesinde takip/handle kullanma."
+ ],
+ "boyut": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "model": "sonnet",
+ "fontlar": [
+  "500 40px Int",
+  "300 40px Int",
+  "400 40px Int",
+  "italic 500 40px Corm",
+  "italic 600 40px Corm",
+  "600 40px Play",
+  "italic 400 40px Play",
+  "italic 500 40px Play",
+  "italic 600 40px Play"
+ ],
+ "cikti": {
+  "boyut": "1080x1920"
+ }
+}

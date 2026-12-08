@@ -22,7 +22,8 @@ const S={
  baslik(o,t){const a=win(t,o.t0,0.45,o.t1,0.3);if(a<=0)return a;const w=o.w||1040,Y=o.Y||o.y||300,h=o.h||(o.alt?350:250);card(W/2-w/2,Y,w,h,a);
   if(o.etiket){label(o.etiket,W/2,Y+74,Math.min(a,eo((t-o.t0-0.05)/0.45)));hl(W/2,Y+98,180,Math.min(a,eio((t-o.t0-0.15)/0.6)))}
   const tr=play(o.baslik,W/2,Y+200,o.px||104,o.t0+0.2,a,'#fff',600,w-120);sweepText(tr,Y+150,0,o.t0+0.9,0.9);
-  if(o.alt)gold(o.alt,W/2,Y+292,o.spx||62,o.t0+0.55,a);
+  if(o.baslik2)play(o.baslik2,W/2,Y+200+(o.ara||125),o.px2||o.px||104,o.t0+0.4,a,'#fff',600,w-120);
+  if(o.alt)gold(o.alt,W/2,Y+292+(o.baslik2?(o.ara||125):0),o.spx||62,o.t0+0.55,a);
   (o.secenekler||[]).forEach(([s,ts,on],i,A)=>pill(s,W/2+(i-(A.length-1)/2)*280,Y+h+90,Math.min(a,eo((t-ts)/0.4)),!!on));
   if(o.not)label(o.not[0],W/2,Y+h+(o.secenekler?230:80),Math.min(a,eo((t-o.not[1])/0.45)),'c',22,'rgba(240,236,228,0.92)');return a},
  liste(o,t){const a=win(t,o.t0,0.45,o.t1,0.3);if(a<=0)return;const Y=o.Y||o.y||300,w=o.w||980,n=o.ogeler.length,h=o.h||(208+n*98);card(W/2-w/2,Y,w,h,a);
@@ -31,8 +32,8 @@ const S={
    tick(X,y-22,26,eio((t-ts-0.1)/0.5),b);x.save();x.fillStyle='#fff';shadow(true,20,.45);const tr=track(s,X+56,y,`600 ${o.px||64}px Play`,0.5,'l');drawTrack(tr,()=>b,10);x.restore()})},
  etiket(o,t){const a=win(t,o.t0,0.45,o.t1,0.3);if(a<=0)return;const y=o.y||300;pinIcon(W/2,y-70,30,a);label(o.metin,W/2,y,a,'c',o.px||30);
   if(o.alt)gold(o.alt,W/2,y+70,o.spx||52,o.t0+0.3,a)},
- anzeige(o,t){const a=0.9*eo((t-(o.t0??0.15))/0.5);if(a<=0||(o.t1&&t>o.t1))return;x.save();x.globalAlpha=a;rr(110,232,176,44,22);x.fillStyle=WINE(0.42);x.fill();x.lineWidth=1.2;x.strokeStyle=GOLDA(.6);x.stroke();x.restore();
-  label(o.metin||'ANZEIGE',198,262,a,'c',18,'rgba(245,240,230,0.95)')},
+ anzeige(o,t){const a=0.9*eo((t-(o.t0??0.15))/0.5);if(a<=0||(o.t1&&t>o.t1))return;const X=o.x??110,Y=o.y??232;x.save();x.globalAlpha=a;rr(X,Y,176,44,22);x.fillStyle=WINE(0.42);x.fill();x.lineWidth=1.2;x.strokeStyle=GOLDA(.6);x.stroke();x.restore();
+  label(o.metin||'ANZEIGE',X+88,Y+30,a,'c',18,'rgba(245,240,230,0.95)')},
  faz(o,t){// Tagesphase (golge): Uhrzeit + "Phase n von N" + Titel + N kurze Linien als Tagesfortschritt
   const a=win(t,o.t0,0.45,o.t1,0.35);if(a<=0)return;const y=o.y||430,N=o.von||5;feather(y+90,o.hh||300,a,o.koyu??0.5);
   ital(o.saat+(o.uhr===false?'':' Uhr'),W/2,y,o.spx||78,o.t0,a,1200,500);

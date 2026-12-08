@@ -1,6 +1,6 @@
 {
  "ad": "werbung-gastro",
- "aciklama": "Ücretli gastro reel'i (Atilla'nın hesabında, Werbung/Kooperation): lacivert buzlu kart + şampanya altın, sol üstte güvenli alan içinde 'WERBUNG' hapı, müzik eklenmez, 1080x1920 çıktı, altyazı alt güvenli alanın üstünde.",
+ "aciklama": "Ücretli gastro reel'i (Atilla'nın hesabında, Werbung/Kooperation): lacivert buzlu kart + şampanya altın, sol üstte güvenli alan içinde 'WERBUNG' hapı, kod ile bestelenmiş piyano (lisanssız sorun yok) sesin 16 dB altında, 1080x1920 çıktı, altyazı alt güvenli alanın üstünde.",
  "musteri": "Milano Vice Berlin (SongPush/WePush kampanyası)",
  "kaynak": "/mnt/project-files/milano-vice/ (2026-12-08)",
  "motor": "lounge",
@@ -18,14 +18,16 @@
   "maxw": 980
  },
  "ses": {
-  "muzik": null
+  "muzik": "klavier",
+  "unter_db": 16
  },
  "anzeige": true,
  "notlar": [
   "Güvenli alan 1080x1920: üst 270, alt 670, sol 65, sağ ~140 px -> 1440 tuvalde üst 360, alt 893 (içerik y<=1667), kartlar w<=1040.",
   "WERBUNG hapı: {'tip':'anzeige','metin':'WERBUNG','x':110,'y':372}.",
-  "Videoda müzik varsa (konuşma araları sessiz değil) müzik ekleme; ses yalnız -14 LUFS'a normalize edilir.",
-  "Kampanya kuralları: 'beste/leckerste' yok, başka marka/creator yok, platform adı yok, 'Folgt mir' yok -> kapanis sahnesinde takip/handle kullanma."
+  "Önce ham seste müzik var mı ölç (konuşma araları -40 dB altındaysa müzik yok) -> yoksa piyano 16 dB altta; sonra -14 LUFS normalize.",
+  "Kampanya kuralları: 'beste/leckerste' yok, başka marka/creator yok, platform adı yok, 'Folgt mir' yok -> kapanis sahnesinde takip/handle kullanma.",
+  "Kartlar tam görünümle: etiket (büyük harf altın) + altın çizgi + Playfair başlık + altın kursiv alt satır; yüz üstteyse kartlar üstte (Y~470), yüze asla binmesin (Atilla 2026-12-08)."
  ],
  "boyut": [
   1440,

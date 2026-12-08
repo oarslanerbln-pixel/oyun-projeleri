@@ -18,8 +18,9 @@
   "maxw": 980
  },
  "ses": {
-  "muzik": "klavier",
-  "unter_db": 16
+  "muzik": null,
+  "groove": "pop",
+  "unter_db": 14
  },
  "anzeige": true,
  "notlar": [
@@ -27,7 +28,8 @@
   "WERBUNG hapı: {'tip':'anzeige','metin':'WERBUNG','x':110,'y':372}.",
   "Önce ham seste müzik var mı ölç (konuşma araları -40 dB altındaysa müzik yok) -> yoksa piyano 16 dB altta; sonra -14 LUFS normalize.",
   "Kampanya kuralları: 'beste/leckerste' yok, başka marka/creator yok, platform adı yok, 'Folgt mir' yok -> kapanis sahnesinde takip/handle kullanma.",
-  "Kartlar tam görünümle: etiket (büyük harf altın) + altın çizgi + Playfair başlık + altın kursiv alt satır; yüz üstteyse kartlar üstte (Y~470), yüze asla binmesin (Atilla 2026-12-08)."
+  "Kartlar tam görünümle: etiket (büyük harf altın) + altın çizgi + Playfair başlık + altın kursiv alt satır; yüz üstteyse kartlar üstte (Y~470), yüze asla binmesin (Atilla 2026-12-08).",
+  "Müzik: Atilla piyanoyu fazla sakin buldu, 'pop' groove'u seçti (2026-12-08): python3 muzik_groove.py ses.wav pop mix.wav 14, sonra mix'i videoya koy + -14 LUFS."
  ],
  "boyut": [
   1440,

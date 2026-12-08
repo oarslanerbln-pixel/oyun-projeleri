@@ -698,6 +698,32 @@ if(T==='zarif'){
   if(o.z1&&!(o.tz2&&t>=o.tz2))zeileMaske(o.z1,COR(o.gross||96),cx,cy+bh+300,96,(t-(o.tz1||o.t0+.6))/.8);
   if(o.z2&&o.tz2&&t>=o.tz2)zeileMaske(o.z2,COR(o.gross||96),cx,cy+bh+300,96,(t-o.tz2)/.8);
   x.restore()};
+ // Krone: goldene Strichkrone zeichnet sich (z1), optional Schwertschnitt bei o.ts: Krone zerfällt in zwei Hälften (z2). o.voll=true: sofort ganz.
+ EXTRA.krone=function(o,t){const a=fenster(t,o.t0,o.t1,.3,.45);if(a<=0)return;const z=t-o.t0,cx=o.x||W/2,cy=o.y||SAFE_T+300,s=o.s||1.6;
+  x.save();x.globalAlpha=a;hofText(cx,cy+150,900,760,.8);
+  if(o.ust){ls(14);zeileMaske(o.ust,MAN(600,32),cx+7,cy-150*s,40,z/.6,OCKER);ls(0)}
+  const P=(X,Y)=>[cx+X*s,cy+Y*s];
+  const zack=[P(-110,60),P(-125,-55),P(-62,-5),P(0,-80),P(62,-5),P(125,-55),P(110,60),P(-110,60)];
+  const band=[P(-104,38),P(104,38)],juw=[[-62,-5],[0,-80],[62,-5],[-125,-55],[125,-55]];
+  const prog=o.voll?1:z/1.2,ts=o.ts?t-o.ts:-1;
+  const male=()=>{zug(zack,prog,6,'rgba(232,196,120,.95)');zug(band,(prog-.5)*2,3,'rgba(255,255,255,.7)');
+   juw.forEach(([X,Y],i)=>{const q=cl((prog-.6-i*.06)/.2);if(q<=0)return;const [px,py]=P(X,Y);x.fillStyle='rgba(255,236,190,.95)';x.beginPath();x.arc(px,py,9*q*s/1.6,0,7);x.fill()})};
+  if(ts<0)male();else{
+   // Schnitt: Linie von oben rechts nach unten links, Hälften fallen auseinander
+   const g=eo(cl(ts/.18)),[ax,ay]=P(150,-120),[bx,by]=P(-150,110);
+   const f=cl((ts-.2)/1.2),dx=110*eo(f),dy=260*f*f,rot=.35*f;
+   [[1,-1],[-1,1]].forEach(([sx,sy])=>{x.save();x.globalAlpha*=1-cl((ts-.9)/.6)*.75;
+    x.translate(cx+sx*dx,cy+dy*(sx>0?.6:1));x.rotate(sx*rot);x.translate(-cx,-cy);
+    x.beginPath();// Halbebene je Seite der Schnittlinie
+    const nx=-(by-ay),ny=bx-ax,L=Math.hypot(nx,ny),ux=nx/L*sx,uy=ny/L*sx;
+    x.moveTo(ax-(bx-ax)*3,ay-(by-ay)*3);x.lineTo(bx+(bx-ax)*3,by+(by-ay)*3);x.lineTo(bx+(bx-ax)*3+ux*2000,by+(by-ay)*3+uy*2000);x.lineTo(ax-(bx-ax)*3+ux*2000,ay-(by-ay)*3+uy*2000);x.closePath();x.clip();
+    male();x.restore()});
+   if(ts<.6){x.save();x.globalAlpha*=1-cl((ts-.25)/.35);x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=5;x.shadowColor='rgba(255,230,180,.9)';x.shadowBlur=18;x.lineCap='round';
+    x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+(bx-ax)*g,ay+(by-ay)*g);x.stroke();x.restore()}}
+  const ty=cy+130*s+130;
+  if(o.z1&&!(o.ts&&t>=o.ts))zeileMaske(o.z1,COR(o.gross||110),cx,ty,110,(t-(o.tz1||o.t0+.5))/.8);
+  if(o.z2&&o.ts&&t>=o.ts+.25)zeileMaske(o.z2,COR(o.gross||110),cx,ty,110,(t-o.ts-.25)/.6,OCKER);
+  x.restore()};
  // ---------- Jahresplan (Altstadt-Guide 2027): Monatsleiste, Monat + Stadt groß, Bundesland klein ----------
  const MONK=['J','F','M','A','M','J','J','A','S','O','N','D'],MONL=['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ'];
  function monatsleiste(cy,nr,z,bis){const sp=96,x0=W/2-sp*5.5;

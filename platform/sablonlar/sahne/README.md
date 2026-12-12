@@ -5,6 +5,8 @@ Tek senaryo, bütün stiller. Senaryo sahne tiplerinden oluşur (`baslik`, `list
 | Stil grubu | Stiller | Nasıl |
 | --- | --- | --- |
 | Kaplama (bu klasör) | `kinetik`, `kagit-kesik`, `izometrik`, `hamur`, `piksel`, `origami` | `kaplamalar/<stil>.py`, bütün tipler, 4–120 sn, her format |
+
+**İzometrik marka karakteri:** izometrik stilde her videoda aynı maskot adada durur ve sahne tipine tepki verir (başlıkta el sallar, listede maddelerle zıplar, sayıda sevinir, alıntıda düşünür, çağrıda konfeti). Senaryoda ya da marka.json'da `"karakter": {"tip": "kup" | "usta" | "damla", "renk": "#F27A66"}`; kapatmak için `"karakter": false`. Karakter yazı alanının altında (9:16) ya da sağında (16:9) kendi yerini ayırır. Çizim `kaplamalar/_izo_karakter.py`, iskelet ortak (`karakter/iskelet.py`).
 | Çevirici | `vitray`, `linol`, `cini`, `teknik-cizim` (desen), `kalkis-tabelasi`, `vhs`, `akis-alani` (ekran) | senaryo hedefin biçimine çevrilir, hedefin kendi aracı render eder; hedefin sınırları geçerli (desen ≤ 20 sn, ≤ 6 sahne, başlık ≤ 16 karakter). Sığmayan yazı kesilmez, `denetle` hata verir |
 
 ```sh
